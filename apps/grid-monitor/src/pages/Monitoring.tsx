@@ -5,12 +5,65 @@ import { MonitoringSidebar } from '../components/monitoring/MonitoringSidebar';
 import { BuildingGrid } from '../components/monitoring/BuildingGrid';
 import { AddBuildingModal } from '../components/monitoring/AddBuildingModal';
 import { useAuth } from '../components/common/AuthGuard';
+import { API_URL } from '../config/api';
+import { toWIBDateTimeLocalValue, parseWIBDateTimeLocal } from '../config/datetime';
+
+const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
 export function Monitoring() {
     const { isAdmin } = useAuth();
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [refreshKey, setRefreshKey] = useState(0);
     const [selectedZone, setSelectedZone] = useState<string | null>(null);
+    const [isExportOpen, setIsExportOpen] = useState(false);
+    const [exportChoice, setExportChoice] = useState('today');
+    const [isExporting, setIsExporting] = useState(false);
+
+    // Pilihan: "Hari ini" + tiap bulan dari Januari s.d. bulan berjalan (WIB).
+    const nowWIB = toWIBDateTimeLocalValue(new Date()); // YYYY-MM-DDTHH:mm
+    const curYear = Number(nowWIB.slice(0, 4));
+    const curMonth = Number(nowWIB.slice(5, 7)); // 1-12
+
+    const handleExport = async () => {
+        setIsExporting(true);
+        try {
+            let start: string;
+            let end: string;
+            if (exportChoice === 'today') {
+                start = `${nowWIB.slice(0, 10)}T00:00`;
+                end = nowWIB;
+            } else {
+                const m = Number(exportChoice); // 1-12
+                start = `${curYear}-${String(m).padStart(2, '0')}-01T00:00`;
+                end = m === curMonth
+                    ? nowWIB
+                    : `${curYear}-${String(m + 1).padStart(2, '0')}-01T00:00`;
+            }
+            const params = new URLSearchParams({
+                startDate: parseWIBDateTimeLocal(start).toISOString(),
+                endDate: parseWIBDateTimeLocal(end).toISOString(),
+            });
+            const res = await fetch(`${API_URL}/api/buildings/export/xlsx?${params}`, {
+                headers: { Authorization: `Bearer ${localStorage.getItem('accessToken')}` },
+            });
+            if (!res.ok) throw new Error(String(res.status));
+            const url = URL.createObjectURL(await res.blob());
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = exportChoice === 'today'
+                ? `buildings-${start.slice(0, 10)}.xlsx`
+                : `buildings-${curYear}-${String(exportChoice).padStart(2, '0')}.xlsx`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            setIsExportOpen(false);
+        } catch {
+            alert('Export gagal. Coba lagi.');
+        } finally {
+            setIsExporting(false);
+        }
+    };
 
     const handleBuildingCreated = (building: { id: string; name: string }) => {
         console.log('Building created:', building);
@@ -63,7 +116,9 @@ export function Monitoring() {
                             </div>
                             <div className="flex items-center gap-2 md:gap-3">
                                 {/* Mobile: Icon only buttons */}
-                                <button className="flex items-center justify-center h-9 md:h-10 px-3 md:px-4 rounded-lg border border-slate-200 dark:border-surface-dark-lighter bg-white dark:bg-surface-dark text-slate-700 dark:text-white hover:bg-slate-50 dark:hover:bg-surface-dark-lighter font-medium text-sm transition-colors">
+                                <button
+                                    onClick={() => setIsExportOpen(true)}
+                                    className="flex items-center justify-center h-9 md:h-10 px-3 md:px-4 rounded-lg border border-slate-200 dark:border-surface-dark-lighter bg-white dark:bg-surface-dark text-slate-700 dark:text-white hover:bg-slate-50 dark:hover:bg-surface-dark-lighter font-medium text-sm transition-colors">
                                     <span className="material-symbols-outlined text-[18px] md:text-[20px]">download</span>
                                     <span className="hidden sm:inline ml-2">Export</span>
                                 </button>
@@ -95,6 +150,30 @@ export function Monitoring() {
                 onClose={() => setIsAddModalOpen(false)}
                 onSuccess={handleBuildingCreated}
             />
+            {isExportOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => !isExporting && setIsExportOpen(false)}>
+                    <div className="w-full max-w-sm rounded-xl bg-white dark:bg-surface-dark p-5 shadow-xl" onClick={e => e.stopPropagation()}>
+                        <h3 className="font-semibold text-slate-900 dark:text-white">Export Data Gedung</h3>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">File Excel (.xlsx), satu sheet per gedung, data per 5 menit.</p>
+                        <select
+                            value={exportChoice}
+                            onChange={e => setExportChoice(e.target.value)}
+                            className="mt-4 w-full rounded-lg border border-slate-200 dark:border-surface-dark-lighter bg-white dark:bg-surface-dark px-3 py-2 text-sm text-slate-900 dark:text-white"
+                        >
+                            <option value="today">Hari ini</option>
+                            {MONTHS.slice(0, curMonth).map((name, i) => (
+                                <option key={i} value={i + 1}>{name} {curYear}</option>
+                            ))}
+                        </select>
+                        <div className="mt-5 flex justify-end gap-2">
+                            <button disabled={isExporting} onClick={() => setIsExportOpen(false)} className="h-9 px-4 rounded-lg border border-slate-200 dark:border-surface-dark-lighter text-sm text-slate-700 dark:text-white">Batal</button>
+                            <button disabled={isExporting} onClick={handleExport} className="h-9 px-4 rounded-lg bg-primary text-white text-sm font-medium disabled:opacity-60">
+                                {isExporting ? 'Menyiapkan...' : 'Download'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
