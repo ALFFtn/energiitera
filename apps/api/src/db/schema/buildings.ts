@@ -29,6 +29,12 @@ export const buildings = mysqlTable('buildings', {
     gridConnection: varchar('grid_connection', { length: 50 }).notNull().default('primary'),
     lastSyncAt: timestamp('last_sync_at'),
     mapCoordinates: json('map_coordinates'),
+    // Topologi live map: id trafo (grid_assets, kind='trafo') yang menyuplai gedung ini.
+    // FK ON DELETE SET NULL dipasang di SQL manual (2026-12-02_grid_topology.sql).
+    feederAssetId: varchar('feeder_asset_id', { length: 36 }),
+    // Titik belokan kabel trafo -> gedung: [[lng, lat], ...] (ujung kabel tidak disimpan).
+    // Kolom ditambah lewat SQL manual 2026-12-02_cable_routes.sql.
+    feederRoute: json('feeder_route'),
     createdAt: timestamp('created_at').notNull().defaultNow(),
 });
 

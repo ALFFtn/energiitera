@@ -13,6 +13,7 @@ export function CommandHeader() {
 
     const navLinks = [
         { path: '/monitoring', label: 'Buildings', icon: 'apartment' },
+        { path: '/live-map', label: 'Live Map', icon: 'map' },
     ];
 
     return (

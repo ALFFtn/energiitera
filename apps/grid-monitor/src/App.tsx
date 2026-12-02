@@ -8,6 +8,7 @@ import { LoginPage } from './pages/LoginPage';
 import { GuestDemo } from './pages/GuestDemo';
 import { UserManagement } from './pages/UserManagement';
 import { ProfileSettings } from './pages/ProfileSettings';
+import { LiveMap } from './pages/LiveMap';
 import { AuthGuard } from './components/common/AuthGuard';
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
           {/* Protected */}
           <Route path="/dashboard" element={<Navigate to="/monitoring" replace />} />
           <Route path="/analytics" element={<AuthGuard><AnalyticsDashboard /></AuthGuard>} />
+          <Route path="/live-map" element={<AuthGuard><LiveMap /></AuthGuard>} />
           <Route path="/monitoring" element={<AuthGuard><Monitoring /></AuthGuard>} />
           <Route path="/building/:buildingId" element={<AuthGuard><BuildingDetail /></AuthGuard>} />
           {/* UserManagement itself redirects non-admin to /monitoring; nilai
