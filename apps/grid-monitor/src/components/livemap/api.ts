@@ -61,6 +61,28 @@ export interface ZoneOption {
     name: string;
 }
 
+export interface BuildingInfo {
+    id: string;
+    code: string;
+    name: string;
+    status: string;
+    mapCoordinates: { lat?: number; lng?: number; lon?: number } | string | null;
+    zone?: ZoneOption | null;
+    // Trafo (grid_assets) yang menyuplai gedung ini.
+    feederAssetId?: string | null;
+    // Titik belokan kabel trafo -> gedung (JSON, bisa berupa teks dari MariaDB).
+    feederRoute?: unknown;
+}
+
+export interface LiveSnapshot {
+    zoneCode: string;
+    buildingCode: string;
+    online: boolean;
+    lastSeen: string;
+    powerKw: number | null;
+    sensors: Record<string, Record<string, { value: number; unit: string; ts: string }>>;
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const res = await fetch(`${API_URL}${path}`, {
         ...init,

@@ -22,6 +22,7 @@ function App() {
           {/* Public */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/demo" element={<GuestDemo />} />
+          <Route path="/demo/live-map" element={<LiveMap demo />} />
 
           {/* Protected */}
           <Route path="/dashboard" element={<Navigate to="/monitoring" replace />} />

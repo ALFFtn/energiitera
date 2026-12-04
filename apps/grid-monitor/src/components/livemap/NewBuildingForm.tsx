@@ -10,7 +10,7 @@ interface NewBuildingFormProps {
     onCancel: () => void;
 }
 
-const inputCls = 'bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-100';
+const inputCls = 'bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-slate-100';
 
 // Tambah gedung baru dari peta. Hanya ditampilkan ke admin; POST /api/buildings
 // di server sudah dibatasi authorize('admin').
@@ -66,25 +66,25 @@ export function NewBuildingForm({ lat, lng, zones, trafoOptions, onCreated, onCa
 
     const numField = (k: keyof typeof f, label: string) => (
         <label className="flex flex-col gap-0.5">
-            <span className="text-slate-400">{label}</span>
+            <span className="text-slate-500 dark:text-slate-400">{label}</span>
             <input type="number" step="any" value={f[k]} onChange={set(k)} className={inputCls} />
         </label>
     );
 
     return (
-        <section className="rounded border border-amber-600/50 p-3 text-sm space-y-2">
+        <section className="rounded border border-amber-400 dark:border-amber-600/50 bg-amber-50/50 dark:bg-transparent p-3 text-sm space-y-2">
             <h2 className="font-semibold">Tambah gedung (admin)</h2>
             <div className="grid grid-cols-2 gap-2 text-xs">
                 <label className="flex flex-col gap-0.5">
-                    <span className="text-slate-400">Kode (sama dgn topik MQTT)</span>
+                    <span className="text-slate-500 dark:text-slate-400">Kode (sama dgn topik MQTT)</span>
                     <input value={f.code} onChange={set('code')} className={inputCls} placeholder="ENG-04" />
                 </label>
                 <label className="flex flex-col gap-0.5">
-                    <span className="text-slate-400">Nama</span>
+                    <span className="text-slate-500 dark:text-slate-400">Nama</span>
                     <input value={f.name} onChange={set('name')} className={inputCls} placeholder="Labtek 4" />
                 </label>
                 <label className="flex flex-col gap-0.5 col-span-2">
-                    <span className="text-slate-400">Zona</span>
+                    <span className="text-slate-500 dark:text-slate-400">Zona</span>
                     <select value={f.zoneId} onChange={set('zoneId')} className={inputCls}>
                         {zones.length === 0 && <option value="">(belum ada zona)</option>}
                         {zones.map((z) => (
@@ -93,7 +93,7 @@ export function NewBuildingForm({ lat, lng, zones, trafoOptions, onCreated, onCa
                     </select>
                 </label>
                 <label className="flex flex-col gap-0.5 col-span-2">
-                    <span className="text-slate-400">Disuplai dari trafo</span>
+                    <span className="text-slate-500 dark:text-slate-400">Disuplai dari trafo</span>
                     <select value={f.trafoId} onChange={set('trafoId')} className={inputCls}>
                         <option value="">— belum tersambung —</option>
                         {trafoOptions.map((t) => (
@@ -114,11 +114,11 @@ export function NewBuildingForm({ lat, lng, zones, trafoOptions, onCreated, onCa
                     className="rounded bg-amber-500 px-3 py-1 text-slate-900 font-semibold disabled:opacity-50">
                     {busy ? 'Menyimpan…' : 'Simpan'}
                 </button>
-                <button onClick={onCancel} disabled={busy} className="rounded border border-slate-600 px-3 py-1 text-slate-200">
+                <button onClick={onCancel} disabled={busy} className="rounded border border-slate-300 dark:border-slate-600 px-3 py-1 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
                     Batal
                 </button>
             </div>
-            {msg && <p className="text-xs text-slate-300">{msg}</p>}
+            {msg && <p className="text-xs text-slate-600 dark:text-slate-300">{msg}</p>}
         </section>
     );
 }

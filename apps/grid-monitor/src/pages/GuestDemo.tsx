@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ThemeToggle } from '../components/common/ThemeToggle';
+import { DemoHeader } from '../components/common/DemoHeader';
 import { VoltageGauge } from '../components/panel/VoltageGauge';
 import { LineVoltageGauge } from '../components/panel/LineVoltageGauge';
 import { PowerFactorGauge } from '../components/panel/PowerFactorGauge';
@@ -88,41 +88,11 @@ export function GuestDemo() {
 
     return (
         <div className="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display min-h-screen flex flex-col overflow-x-hidden">
-            {/* Banner mode tamu */}
-            <div className="bg-primary text-white px-4 py-2 flex flex-wrap items-center justify-center gap-2 text-sm text-center">
-                <span className="material-symbols-outlined text-[18px]">visibility</span>
-                <span className="font-medium">Mode Tamu — Data di halaman ini simulasi untuk keperluan demo/promosi, bukan data gedung sungguhan.</span>
-                <Link to="/login" className="underline font-semibold whitespace-nowrap hover:text-blue-100 transition-colors">
-                    Login untuk Akses Penuh →
-                </Link>
-            </div>
-
-            {/* Header */}
-            <header className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#111318] px-6 py-3 sticky top-0 z-50">
-                <div className="flex items-center gap-4">
-                    <div className="size-10 flex items-center justify-center rounded-lg bg-primary/10 text-primary">
-                        <span className="material-symbols-outlined text-[24px]">apartment</span>
-                    </div>
-                    <div>
-                        <h2 className="text-lg font-bold leading-tight tracking-tight">Gedung Demo (Contoh)</h2>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Zona Demo • Kampus Contoh • LVMDP Monitoring</p>
-                    </div>
-                </div>
-                <div className="flex items-center gap-4">
-                    <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full border bg-emerald-500/10 border-emerald-500/20">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Live (Simulasi)</span>
-                    </div>
-                    <ThemeToggle />
-                    <Link
-                        to="/login"
-                        className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition-colors text-sm font-medium"
-                    >
-                        <span className="material-symbols-outlined text-[18px]">login</span>
-                        Login
-                    </Link>
-                </div>
-            </header>
+            <DemoHeader
+                title="Gedung Demo (Contoh)"
+                subtitle="Zona Demo • Kampus Contoh • LVMDP Monitoring"
+                icon="apartment"
+            />
 
             <main className="flex-1 p-4 md:p-8 max-w-[1600px] mx-auto w-full">
                 {/* Building Info Header */}
@@ -219,8 +189,15 @@ export function GuestDemo() {
                     <EventLog />
                 </div>
 
-                {/* Quick Actions (demo: semua mengarahkan ke login) */}
+                {/* Quick Actions (demo: Live Map bisa langsung dicoba, aksi admin mengarahkan ke login) */}
                 <div className="flex flex-wrap gap-3 mb-10">
+                    <Link
+                        to="/demo/live-map"
+                        className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition-colors text-sm font-medium shadow-sm"
+                    >
+                        <span className="material-symbols-outlined text-[18px]">map</span>
+                        Buka Live Map 3D (Demo)
+                    </Link>
                     {([
                         { icon: 'download', label: 'Export CSV' },
                         { icon: 'history', label: 'View History' },

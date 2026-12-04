@@ -15,7 +15,7 @@ interface AssetFormProps {
     onCancel: () => void;
 }
 
-const inputCls = 'bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-100';
+const inputCls = 'bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-slate-100';
 
 // Form tambah/ubah trafo atau sumber PLN. Hanya ditampilkan ke admin; server
 // tetap menolak (403) kalau yang memanggil bukan admin.
@@ -92,39 +92,39 @@ export function AssetForm({ kind, allAssets = [], asset, initialLat, initialLng,
     };
 
     return (
-        <section className="rounded border border-amber-600/50 p-3 text-sm space-y-2">
+        <section className="rounded border border-amber-400 dark:border-amber-600/50 bg-amber-50/50 dark:bg-transparent p-3 text-sm space-y-2">
             <h2 className="font-semibold">
                 {asset ? `Ubah ${ASSET_LABEL[kind]}` : `Tambah ${ASSET_LABEL[kind]}`} (admin)
             </h2>
             <div className="grid grid-cols-2 gap-2 text-xs">
                 <label className="flex flex-col gap-0.5">
-                    <span className="text-slate-400">Kode</span>
+                    <span className="text-slate-500 dark:text-slate-400">Kode</span>
                     <input value={f.code} onChange={set('code')} className={inputCls} placeholder={kind === 'pln' ? 'PLN-1' : 'T1'} />
                 </label>
                 <label className="flex flex-col gap-0.5">
-                    <span className="text-slate-400">Nama</span>
+                    <span className="text-slate-500 dark:text-slate-400">Nama</span>
                     <input value={f.name} onChange={set('name')} className={inputCls} />
                 </label>
                 <label className="flex flex-col gap-0.5">
-                    <span className="text-slate-400">Lintang (lat)</span>
+                    <span className="text-slate-500 dark:text-slate-400">Lintang (lat)</span>
                     <input type="number" step="any" value={f.lat} onChange={set('lat')} className={inputCls} />
                 </label>
                 <label className="flex flex-col gap-0.5">
-                    <span className="text-slate-400">Bujur (lng)</span>
+                    <span className="text-slate-500 dark:text-slate-400">Bujur (lng)</span>
                     <input type="number" step="any" value={f.lng} onChange={set('lng')} className={inputCls} />
                 </label>
                 <label className="flex flex-col gap-0.5">
-                    <span className="text-slate-400">Tegangan</span>
+                    <span className="text-slate-500 dark:text-slate-400">Tegangan</span>
                     <input value={f.voltage} onChange={set('voltage')} className={inputCls} />
                 </label>
                 <label className="flex flex-col gap-0.5">
-                    <span className="text-slate-400">Kapasitas (kVA)</span>
+                    <span className="text-slate-500 dark:text-slate-400">Kapasitas (kVA)</span>
                     <input type="number" step="1" value={f.capacityKva} onChange={set('capacityKva')} className={inputCls}
                         placeholder={kind === 'trafo' ? 'mis. 630' : 'opsional'} />
                 </label>
                 {kind === 'trafo' && (
                     <label className="flex flex-col gap-0.5 col-span-2">
-                        <span className="text-slate-400">Disuplai dari (Sumber PLN atau trafo lain)</span>
+                        <span className="text-slate-500 dark:text-slate-400">Disuplai dari (Sumber PLN atau trafo lain)</span>
                         <select value={f.parentId} onChange={set('parentId')} className={inputCls}>
                             <option value="">— belum tersambung —</option>
                             {plnOptions.length > 0 && (
@@ -151,7 +151,7 @@ export function AssetForm({ kind, allAssets = [], asset, initialLat, initialLng,
                     </label>
                 )}
                 <label className="flex flex-col gap-0.5 col-span-2">
-                    <span className="text-slate-400">Catatan</span>
+                    <span className="text-slate-500 dark:text-slate-400">Catatan</span>
                     <textarea value={f.notes} onChange={set('notes')} rows={2} className={inputCls} />
                 </label>
             </div>
@@ -160,17 +160,17 @@ export function AssetForm({ kind, allAssets = [], asset, initialLat, initialLng,
                     className="rounded bg-amber-500 px-3 py-1 text-slate-900 font-semibold disabled:opacity-50">
                     {busy ? 'Menyimpan…' : 'Simpan'}
                 </button>
-                <button onClick={onCancel} disabled={busy} className="rounded border border-slate-600 px-3 py-1 text-slate-200">
+                <button onClick={onCancel} disabled={busy} className="rounded border border-slate-300 dark:border-slate-600 px-3 py-1 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
                     {asset ? 'Tutup' : 'Batal'}
                 </button>
                 {asset && onDeleted && (
                     <button onClick={remove} disabled={busy}
-                        className="ml-auto rounded border border-red-500/60 px-3 py-1 text-red-300 hover:bg-red-500/10">
+                        className="ml-auto rounded border border-red-500/60 px-3 py-1 text-red-600 dark:text-red-300 hover:bg-red-500/10">
                         Hapus
                     </button>
                 )}
             </div>
-            {msg && <p className="text-xs text-slate-300">{msg}</p>}
+            {msg && <p className="text-xs text-slate-600 dark:text-slate-300">{msg}</p>}
         </section>
     );
 }
