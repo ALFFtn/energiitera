@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useImperativeHandle, type Ref } from 'react';
 import { Link } from 'react-router-dom';
 import { useAllBuildingsSensor } from '../../hooks/useSocket';
 import { API_URL } from '../../config/api';
 import { useAuth } from '../common/AuthGuard';
 import { BuildingThumb } from '../building/BuildingPhoto';
 import { fetchPhotoVersions } from '../building/photoApi';
+import { formatDateTimeWIB } from '../../config/datetime';
 
 interface BuildingProps {
     id: string;
@@ -205,8 +206,14 @@ interface ZoneData {
     buildings: BuildingProps[];
 }
 
+export interface BuildingGridHandle {
+    // Download CSV snapshot of the buildings currently shown. Returns false if nothing to export.
+    exportCSV: () => boolean;
+}
+
 interface BuildingGridProps {
     selectedZone?: string | null;
+    ref?: Ref<BuildingGridHandle>;
 }
 
 interface BuildingCardWithLiveDataProps extends BuildingProps {
@@ -234,7 +241,7 @@ function BuildingCardWithLiveData({ liveData, ...props }: BuildingCardWithLiveDa
     );
 }
 
-export function BuildingGrid({ selectedZone }: BuildingGridProps) {
+export function BuildingGrid({ selectedZone, ref }: BuildingGridProps) {
     const [zonesData, setZonesData] = useState<ZoneData[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
@@ -334,6 +341,48 @@ export function BuildingGrid({ selectedZone }: BuildingGridProps) {
         : zonesData;
 
     const totalBuildings = filteredZones.reduce((acc, zone) => acc + zone.buildings.length, 0);
+
+    useImperativeHandle(ref, () => ({
+        exportCSV: () => {
+            if (totalBuildings === 0) return false;
+            const esc = (v: string | number) => {
+                const t = String(v);
+                return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+            };
+            const now = new Date();
+            const rows: (string | number)[][] = [
+                ['Campus Buildings Snapshot'],
+                [`Exported (WIB): ${formatDateTimeWIB(now)}`],
+                [`Scope: ${selectedZone ? `Zone ${selectedZone}` : 'All Zones'}`],
+                [],
+                ['Zone', 'Building Code', 'Building Name', 'Load (kW)', 'Power Factor', 'Status', 'Last Update (WIB)'],
+            ];
+            for (const zone of filteredZones) {
+                for (const b of zone.buildings) {
+                    const live = getBuildingData(b.code);
+                    rows.push([
+                        zone.name,
+                        b.code,
+                        b.name,
+                        live ? live.power.toFixed(2) : '',
+                        live ? live.powerFactor.toFixed(2) : '',
+                        b.status,
+                        live?.lastUpdate ? formatDateTimeWIB(new Date(live.lastUpdate)) : '',
+                    ]);
+                }
+            }
+            const csv = '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\n');
+            const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `campus-buildings-${selectedZone ? selectedZone + '-' : ''}${now.toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            return true;
+        },
+    }), [filteredZones, totalBuildings, selectedZone, getBuildingData]);
 
     if (isLoading) {
         return (

@@ -1,6 +1,6 @@
 # HANDOFF — dashboard-energy (server `listrik`)
 
-Catatan serah-terima untuk AI/engineer berikutnya. Terakhir diperbarui: 2026-11-03.
+Catatan serah-terima untuk AI/engineer berikutnya. Terakhir diperbarui: 2026-12-09.
 **Jangan taruh password/token di file ini.** Kredensial ada di `.env` (gitignored) di root repo.
 
 ## 1. Gambaran sistem
@@ -105,6 +105,13 @@ Ringkas per sesi kerja. Untuk detail lengkap tiap commit, `git log --stat <hash>
 | `2e8d967` | **Role admin/viewer** — middleware `authorize()` sudah ada dari awal tapi tidak pernah dipakai, sekarang diterapkan ke route tambah/edit/hapus gedung. **Sekalian nemu & tutup celah privilege escalation**: endpoint publik `/auth/register` menerima field `role` dari body klien (siapa pun bisa daftar langsung jadi admin) |
 | `0177146` | **Halaman User Management** (`/users`, admin-only, navbar) — CRUD user + ubah role, dengan proteksi backend (tidak bisa hapus diri sendiri / hapus-turunkan admin terakhir) |
 | `937d60f` | **Halaman Profile Settings** (`/profile`) — ganti password sendiri, endpoint baru `PUT /api/auth/change-password` (sebelumnya tidak ada sama sekali). Sesi lama diputus otomatis setelah ganti password |
+
+**Sesi 2026-12-09 — deploy v1.2.0 (Live Map) ke server:**
+| Commit | Isi |
+|---|---|
+| `f3f8add` | **v1.2**: Live Map 3D (CesiumJS, data MQTT asli), topologi PLN → Trafo → Gedung, jalur kabel bisa dibelokkan admin. SQL manual (`2026-12-02_*.sql`) diterapkan 2026-12-09; API & nginx dibuild ulang dari origin/main. Backup DB sebelum deploy di `~/backups/dashboard-energy/` |
+| `f83d0c5` | Ekspor CSV snapshot gedung dari halaman monitoring (`BuildingGrid` exportCSV) |
+| `8b18889` | Ekspor XLSX semua gedung (satu sheet per gedung) |
 
 ## 4. Masalah terbuka / TODO
 

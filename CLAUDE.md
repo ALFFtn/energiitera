@@ -12,7 +12,7 @@ Produksi jalan di server `listrik` (`~/dashboard-energy`) via Docker Compose: `d
 - Di server: perintah docker diawali `sg docker -c "..."`, `sudo` hanya bisa dijalankan manusia, dan `tsc` dijalankan dengan `node node_modules/typescript/bin/tsc` (lihat HANDOFF §2).
 - Push ke `main` otomatis men-deploy **frontend saja** (`.github/workflows/deploy-frontend.yml`). **API dan DB tidak ikut** dan harus diperbarui manual di server.
 
-## Deploy fitur Live Map (PR #1, branch `feature/live-map`) — BELUM diterapkan di server
+## Deploy fitur Live Map (PR #1, v1.2.0) — diterapkan di server 2026-12-09
 Fitur: halaman `/live-map` (peta 3D CesiumJS dengan data MQTT asli), aset Sumber PLN/Trafo, topologi PLN → Trafo (→ Trafo) → Gedung, dan jalur kabel yang bisa dibelokkan admin.
 
 Urutan **wajib**: DB dulu, lalu API, lalu frontend. API baru membaca kolom `buildings.feeder_asset_id` dan `buildings.feeder_route`, jadi kalau API naik sebelum SQL dijalankan, `GET /api/buildings` error dan dashboard kosong.
@@ -63,10 +63,11 @@ Urutan **wajib**: DB dulu, lalu API, lalu frontend. API baru membaca kolom `buil
 - Peta memuat CesiumJS dan citra Esri dari internet (CDN jsdelivr, server.arcgisonline.com). nginx saat ini tidak memasang CSP. Kalau nanti CSP ditambahkan, izinkan dua domain itu plus `worker-src blob:`, atau peta tidak tampil.
 - Ada satu error `tsc` lama di `apps/grid-monitor/src/App.tsx` (`CommandCenter` tidak dipakai), sudah ada sejak sebelum live map. Lihat HANDOFF §4 #10.
 
-## Deploy fitur Foto Gedung (branch `feature/building-photos`) — BELUM diterapkan di server
-Fitur: satu foto per gedung, tampil di halaman detail gedung dan di panel gedung live map (klik untuk memperbesar). Unggah, ganti dan hapus hanya admin.
+## Deploy fitur Foto Gedung (v1.2.1) — BELUM diterapkan di server
+Fitur: satu foto per gedung, tampil di halaman detail gedung, di panel gedung live map (klik untuk memperbesar), dan sebagai thumbnail di kartu halaman Buildings. Unggah, ganti dan hapus hanya admin. Juga: sidebar live map menyembunyikan daftar saat detail terbuka (tombol "Kembali ke daftar").
 
-Lakukan **setelah** deploy Live Map di atas selesai. Urutan **wajib**:
+Live Map (v1.2.0) sudah terpasang, jadi langsung ikuti urutan **wajib** ini:
+0. **Backup DB dulu** ke `~/backups/dashboard-energy/`, sama seperti saat deploy v1.2.0.
 1. `git pull origin main`
 2. **Jalankan SQL sekali** (hanya membuat tabel baru `building_photos` dengan FK `ON DELETE CASCADE` ke `buildings`; data lain tidak disentuh):
    ```sh
