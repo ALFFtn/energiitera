@@ -15,3 +15,6 @@ export * from './alerts';
 
 // Analytics
 export * from './analytics';
+
+// Aset jaringan untuk live map (trafo, sumber PLN)
+export * from './gridAssets';

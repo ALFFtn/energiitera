@@ -12,7 +12,10 @@ const router = Router();
 
 // Seluruh route di file ini admin-only — viewer tidak boleh melihat daftar
 // user ataupun mengubahnya sama sekali.
-router.use(authenticate, authorize('admin'));
+// Dibatasi ke path /users: router ini dipasang di '/api', jadi tanpa path
+// middleware-nya ikut memblokir route lain yang dipasang sesudahnya
+// (mis. /api/live/buildings, /api/grid-assets) untuk non-admin.
+router.use('/users', authenticate, authorize('admin'));
 
 async function adminCount(): Promise<number> {
     const [row] = await db.select({ value: count() }).from(users).where(eq(users.role, 'admin'));

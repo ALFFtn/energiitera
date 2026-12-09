@@ -13,6 +13,7 @@ export function MonitoringHeader() {
 
     const navLinks = [
         { path: '/monitoring', label: 'Buildings', icon: 'apartment' },
+        { path: '/live-map', label: 'Live Map', icon: 'map' },
         // Hanya admin yang lihat menu ini -- backend tetap jadi batas
         // keamanan sesungguhnya (authorize('admin') di users.routes.ts).
         ...(isAdmin ? [{ path: '/users', label: 'User Management', icon: 'group' }] : []),
