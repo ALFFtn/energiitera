@@ -12,7 +12,7 @@ Produksi jalan di server `listrik` (`~/dashboard-energy`) via Docker Compose: `d
 - Di server: perintah docker diawali `sg docker -c "..."`, `sudo` hanya bisa dijalankan manusia, dan `tsc` dijalankan dengan `node node_modules/typescript/bin/tsc` (lihat HANDOFF §2).
 - Push ke `main` otomatis men-deploy **frontend saja** (`.github/workflows/deploy-frontend.yml`). **API dan DB tidak ikut** dan harus diperbarui manual di server.
 
-## Deploy fitur Live Map (PR #1, branch `feature/live-map`) — BELUM diterapkan di server
+## Deploy fitur Live Map (PR #1, v1.2.0) — diterapkan di server 2026-12-09
 Fitur: halaman `/live-map` (peta 3D CesiumJS dengan data MQTT asli), aset Sumber PLN/Trafo, topologi PLN → Trafo (→ Trafo) → Gedung, dan jalur kabel yang bisa dibelokkan admin.
 
 Urutan **wajib**: DB dulu, lalu API, lalu frontend. API baru membaca kolom `buildings.feeder_asset_id` dan `buildings.feeder_route`, jadi kalau API naik sebelum SQL dijalankan, `GET /api/buildings` error dan dashboard kosong.
