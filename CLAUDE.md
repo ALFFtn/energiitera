@@ -63,7 +63,7 @@ Urutan **wajib**: DB dulu, lalu API, lalu frontend. API baru membaca kolom `buil
 - Peta memuat CesiumJS dan citra Esri dari internet (CDN jsdelivr, server.arcgisonline.com). nginx saat ini tidak memasang CSP. Kalau nanti CSP ditambahkan, izinkan dua domain itu plus `worker-src blob:`, atau peta tidak tampil.
 - Ada satu error `tsc` lama di `apps/grid-monitor/src/App.tsx` (`CommandCenter` tidak dipakai), sudah ada sejak sebelum live map. Lihat HANDOFF §4 #10.
 
-## Deploy fitur Foto Gedung (v1.2.1) — BELUM diterapkan di server
+## Deploy fitur Foto Gedung (v1.2.1) — diterapkan di server 2026-12-09
 Fitur: satu foto per gedung, tampil di halaman detail gedung, di panel gedung live map (klik untuk memperbesar), dan sebagai thumbnail di kartu halaman Buildings. Unggah, ganti dan hapus hanya admin. Juga: sidebar live map menyembunyikan daftar saat detail terbuka (tombol "Kembali ke daftar").
 
 Live Map (v1.2.0) sudah terpasang, jadi langsung ikuti urutan **wajib** ini:

@@ -113,6 +113,11 @@ Ringkas per sesi kerja. Untuk detail lengkap tiap commit, `git log --stat <hash>
 | `f83d0c5` | Ekspor CSV snapshot gedung dari halaman monitoring (`BuildingGrid` exportCSV) |
 | `8b18889` | Ekspor XLSX semua gedung (satu sheet per gedung) |
 
+**Sesi 2026-12-09 (lanjutan) — deploy v1.2.1 (foto gedung):**
+| Commit | Isi |
+|---|---|
+| `da57356` | **v1.2.1**: foto gedung (satu per gedung, disimpan di tabel `building_photos`, thumbnail untuk kartu), tampil di detail gedung & live map; sidebar live map mode detail. SQL `2026-12-09_building_photos.sql` diterapkan; API & nginx dibuild ulang (nginx: `client_max_body_size 5m`). Backup di `~/backups/dashboard-energy/20261209-104309-v1.2.1/` |
+
 ## 4. Masalah terbuka / TODO
 
 1. ~~MQTT worker mati — broker menolak login.~~ **Selesai 2026-09-20.**
