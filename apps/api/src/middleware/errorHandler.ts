@@ -26,6 +26,16 @@ export const errorHandler = (
         });
     }
 
+    // Error dari body-parser (express.json/raw): mis. file terlalu besar (413)
+    // atau JSON rusak (400). Teruskan status 4xx-nya, jangan jadikan 500.
+    const parserErr = err as Error & { status?: number; type?: string };
+    if (parserErr.type && parserErr.status && parserErr.status >= 400 && parserErr.status < 500) {
+        return res.status(parserErr.status).json({
+            success: false,
+            error: parserErr.status === 413 ? 'File terlalu besar' : 'Badan request tidak valid',
+        });
+    }
+
     // Log unexpected errors
     console.error('Unexpected error:', err);
 

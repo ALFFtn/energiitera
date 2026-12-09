@@ -10,6 +10,8 @@ import { SignalQuality } from '../components/panel/SignalQuality';
 import { ConfigureSensorModal } from '../components/building/ConfigureSensorModal';
 import { ParameterChart } from '../components/building/ParameterChart';
 import { TrendChart24h } from '../components/building/TrendChart24h';
+import { BuildingPhoto } from '../components/building/BuildingPhoto';
+import { useAuth } from '../components/common/AuthGuard';
 import { useBuildingSensor } from '../hooks/useSocket';
 import { API_URL } from '../config/api';
 import { formatDateWIB, formatTimeWIB, toWIBDateTimeLocalValue, parseWIBDateTimeLocal } from '../config/datetime';
@@ -39,6 +41,7 @@ interface Building {
 
 export function BuildingDetail() {
     const { buildingId } = useParams<{ buildingId: string }>();
+    const { isAdmin } = useAuth();
     const [building, setBuilding] = useState<Building | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
@@ -444,6 +447,22 @@ export function BuildingDetail() {
                         energy_export={energyExport}
                         buildingId={buildingId}
                     />
+                </div>
+
+                {/* Foto Gedung (di bawah grafik histori). Klik foto untuk memperbesar; admin bisa unggah/ganti/hapus. */}
+                <div className="bg-white dark:bg-[#1e232e] rounded-xl p-6 border border-slate-200 dark:border-[#282e39] mb-8">
+                    <div className="flex items-center gap-2 mb-4">
+                        <span className="material-symbols-outlined text-slate-500 text-[20px]">photo_camera</span>
+                        <h3 className="text-lg font-bold">Foto Gedung</h3>
+                    </div>
+                    <div className="w-full max-w-2xl">
+                        <BuildingPhoto
+                            buildingId={building.id}
+                            buildingName={building.name}
+                            canEdit={isAdmin}
+                            className="aspect-video"
+                        />
+                    </div>
                 </div>
 
                 {/* Quick Actions */}

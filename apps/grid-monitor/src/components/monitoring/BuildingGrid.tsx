@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { useAllBuildingsSensor } from '../../hooks/useSocket';
 import { API_URL } from '../../config/api';
 import { useAuth } from '../common/AuthGuard';
+import { BuildingThumb } from '../building/BuildingPhoto';
+import { fetchPhotoVersions } from '../building/photoApi';
 import { formatDateTimeWIB } from '../../config/datetime';
 
 interface BuildingProps {
@@ -17,6 +19,8 @@ interface BuildingProps {
     // arrived for this building; while false, totalPower/powerFactor are
     // just placeholders (0 / 0.95) and must not be shown as real readings.
     hasLiveData?: boolean;
+    // Versi foto gedung (updatedAt) kalau ada; dipakai untuk thumbnail di kartu.
+    photoVersion?: string;
 }
 
 function BuildingCardMenu({ buildingId, buildingName, onDelete }: { buildingId: string; buildingName: string; onDelete: () => void }) {
@@ -90,7 +94,7 @@ function BuildingCardMenu({ buildingId, buildingName, onDelete }: { buildingId: 
     );
 }
 
-function BuildingCard({ id, name, description, totalPower, powerFactor, status, hasLiveData }: BuildingProps) {
+function BuildingCard({ id, name, description, totalPower, powerFactor, status, hasLiveData, photoVersion }: BuildingProps) {
     const isOffline = status === 'offline';
     const isCritical = status === 'critical';
     const isWarning = status === 'warning';
@@ -137,9 +141,23 @@ function BuildingCard({ id, name, description, totalPower, powerFactor, status, 
             >
                 <div className="flex justify-between items-start mb-4">
                     <div className="flex items-center gap-4">
-                        <div className={`${isOffline ? 'bg-slate-200 dark:bg-[#282e39]' : 'bg-primary/10'} p-3 rounded-lg`}>
-                            <span className="material-symbols-outlined text-[24px] text-primary">apartment</span>
-                        </div>
+                        {(() => {
+                            const icon = (
+                                <div className={`${isOffline ? 'bg-slate-200 dark:bg-[#282e39]' : 'bg-primary/10'} size-12 shrink-0 flex items-center justify-center rounded-lg`}>
+                                    <span className="material-symbols-outlined text-[24px] text-primary">apartment</span>
+                                </div>
+                            );
+                            // Foto gedung menggantikan ikon kalau ada (ukuran sama: 48 x 48 px).
+                            return photoVersion ? (
+                                <BuildingThumb
+                                    buildingId={id}
+                                    version={photoVersion}
+                                    alt={`Foto ${name}`}
+                                    className={`size-12 shrink-0 rounded-lg border border-slate-200 dark:border-surface-dark-lighter ${isOffline ? 'grayscale' : ''}`}
+                                    fallback={icon}
+                                />
+                            ) : icon;
+                        })()}
                         <div>
                             <h4 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-primary transition-colors">{name}</h4>
                             <p className="text-xs text-slate-500 dark:text-slate-400">{description || 'No description'}</p>
@@ -228,9 +246,12 @@ export function BuildingGrid({ selectedZone, ref }: BuildingGridProps) {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
     const { getBuildingData, isConnected, totalPower } = useAllBuildingsSensor();
+    // Gedung yang punya foto -> versinya; kartu tanpa foto tetap pakai ikon.
+    const [photoVersions, setPhotoVersions] = useState<Map<string, string>>(new Map());
 
     useEffect(() => {
         fetchBuildings();
+        fetchPhotoVersions().then(setPhotoVersions).catch(() => { /* tanpa foto: pakai ikon */ });
     }, []);
 
     const fetchBuildings = async () => {
@@ -454,6 +475,7 @@ export function BuildingGrid({ selectedZone, ref }: BuildingGridProps) {
                                     key={building.id}
                                     {...building}
                                     liveData={liveData}
+                                    photoVersion={photoVersions.get(building.id)}
                                 />
                             );
                         })}

@@ -62,3 +62,35 @@ Urutan **wajib**: DB dulu, lalu API, lalu frontend. API baru membaca kolom `buil
 - Data MQTT tersambung ke gedung berdasarkan **kode**: topik `energy/buildings/{zona}/{KODE}/...` harus sama dengan `buildings.code`.
 - Peta memuat CesiumJS dan citra Esri dari internet (CDN jsdelivr, server.arcgisonline.com). nginx saat ini tidak memasang CSP. Kalau nanti CSP ditambahkan, izinkan dua domain itu plus `worker-src blob:`, atau peta tidak tampil.
 - Ada satu error `tsc` lama di `apps/grid-monitor/src/App.tsx` (`CommandCenter` tidak dipakai), sudah ada sejak sebelum live map. Lihat HANDOFF §4 #10.
+
+## Deploy fitur Foto Gedung (v1.2.1) — BELUM diterapkan di server
+Fitur: satu foto per gedung, tampil di halaman detail gedung, di panel gedung live map (klik untuk memperbesar), dan sebagai thumbnail di kartu halaman Buildings. Unggah, ganti dan hapus hanya admin. Juga: sidebar live map menyembunyikan daftar saat detail terbuka (tombol "Kembali ke daftar").
+
+Live Map (v1.2.0) sudah terpasang, jadi langsung ikuti urutan **wajib** ini:
+0. **Backup DB dulu** ke `~/backups/dashboard-energy/`, sama seperti saat deploy v1.2.0.
+1. `git pull origin main`
+2. **Jalankan SQL sekali** (hanya membuat tabel baru `building_photos` dengan FK `ON DELETE CASCADE` ke `buildings`; data lain tidak disentuh):
+   ```sh
+   ROOTPW=$(grep MYSQL_ROOT_PASSWORD .env | cut -d= -f2)
+   sg docker -c "docker compose exec -T mysql mysql -uroot -p'$ROOTPW' dashboard_energy" < apps/api/src/db/manual/2026-12-09_building_photos.sql
+   sg docker -c "docker compose exec -T mysql mysql -uroot -p'$ROOTPW' dashboard_energy -e 'SHOW CREATE TABLE building_photos\G'"
+   ```
+   Kalau FK gagal (errno 3780), samakan `CHARSET`/`COLLATE` tabel dengan `buildings`, lalu ulangi.
+3. **Rebuild API dan nginx sekaligus**. nginx wajib ikut, karena `deploy/nginx/default.conf` sekarang memasang `client_max_body_size 5m` di `/api/`; tanpa itu upload foto bisa ditolak 413:
+   `sg docker -c "docker compose build api nginx && docker compose up -d api nginx"`
+4. **Cek**:
+   - Sebagai admin, buka detail gedung, klik **Unggah foto**, pilih foto dari HP. Harus muncul "Foto tersimpan."
+   - Sebagai viewer, foto tampil di detail gedung dan di live map (klik gedung), tanpa tombol unggah.
+5. **Setelah sukses**: ganti judul bagian ini jadi "diterapkan tanggal X" dan tambahkan riwayat di `HANDOFF.md` §3.
+
+### Catatan Foto Gedung
+- Foto disimpan di **MySQL** (`building_photos.data`, MEDIUMBLOB), bukan di disk container, jadi ikut volume `mysql_data` dan backup DB, dan tidak hilang saat rebuild. Menghapus gedung ikut menghapus fotonya.
+- Browser mengecilkan foto sebelum upload (sisi terpanjang 1600 px, JPEG). Hasilnya biasanya 100–500 KB. API menerima maks 4 MB dan mengecek isi file (JPEG/PNG/WebP), bukan hanya header.
+- Browser juga membuat thumbnail 256 px (beberapa KB) untuk ikon kartu gedung di halaman Buildings. Foto yang diunggah sebelum fitur thumbnail tidak punya thumbnail; kartunya memakai foto penuh sampai fotonya diunggah ulang.
+- Endpoint:
+  - `GET /api/building-photos` (login; daftar `{buildingId, updatedAt}` gedung yang punya foto, tanpa isi foto)
+  - `GET /api/buildings/:id/photo` (login; 404 kalau belum ada foto; mendukung ETag/304). `?size=thumb` = thumbnail. `?v=<updatedAt>` = boleh di-cache 1 tahun.
+  - `PUT /api/buildings/:id/photo/thumb` (admin; JPEG kecil, maks 512 KB; dikirim otomatis oleh frontend setelah upload foto)
+  - `PUT /api/buildings/:id/photo` (admin; badan = file gambar mentah, `Content-Type: image/jpeg|png|webp`)
+  - `DELETE /api/buildings/:id/photo` (admin)
+- Foto HEIC dari iPhone tidak bisa dibaca di kebanyakan browser selain Safari. Pengguna akan diminta menyimpan ulang sebagai JPG.
