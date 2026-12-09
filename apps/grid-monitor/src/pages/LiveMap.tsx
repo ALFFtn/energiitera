@@ -1,11 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- CesiumJS dimuat dari CDN (window.Cesium) tanpa paket tipe */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { io, type Socket } from 'socket.io-client';
 import { API_URL, SOCKET_URL, getAuthHeaders } from '../config/api';
 import { useAuth } from '../components/common/AuthGuard';
 import { MonitoringHeader } from '../components/monitoring/MonitoringHeader';
 import { AssetForm } from '../components/livemap/AssetForm';
 import { NewBuildingForm } from '../components/livemap/NewBuildingForm';
+import { BuildingPhoto } from '../components/building/BuildingPhoto';
 import {
     ASSET_LABEL, fetchAssets, parseRoute, setAssetRoute, setBuildingFeeder, setBuildingRoute,
     type AssetKind, type BuildingInfo, type GridAsset, type LiveSnapshot, type RoutePoint, type ZoneOption,
@@ -190,6 +192,7 @@ function loadCesium(): Promise<any> {
 
 export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
     const containerRef = useRef<HTMLDivElement>(null);
+    const asideRef = useRef<HTMLElement>(null);
     const viewerRef = useRef<any>(null);
     const [viewerReady, setViewerReady] = useState(false);
     const entitiesRef = useRef<Map<string, any>>(new Map());
@@ -236,6 +239,8 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
     useEffect(() => { placingRef.current = placing; }, [placing]);
     useEffect(() => { selCableRef.current = selectedCableId; setCableMsg(null); }, [selectedCableId]);
     useEffect(() => { adminRef.current = isAdmin; }, [isAdmin]);
+    // Ganti item yang dilihat (atau kembali ke daftar): sidebar mulai dari atas lagi.
+    useEffect(() => { asideRef.current?.scrollTo({ top: 0 }); }, [selected, selectedAssetId, selectedCableId, newItem]);
 
     // Beban tiap trafo = daya gedung online yang disuplainya + beban trafo hilirnya
     // (trafo bisa disuplai trafo lain); beban PLN = jumlah trafo yang disuplainya.
@@ -976,6 +981,15 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
     const selectedBuilding = buildings.find((b) => b.code === selected) ?? null;
     const selectedLive = selectedBuilding ? live.get(keyOf(selectedBuilding.code)) : undefined;
     const selectedAsset = assets.find((a) => a.id === selectedAssetId) ?? null;
+    // Sidebar punya dua mode: daftar (gedung, PLN, trafo) atau detail satu item.
+    // Saat detail terbuka, daftar disembunyikan dan ada tombol "Kembali ke daftar".
+    const detailOpen = !!(selectedBuilding || selectedAsset || selectedCable || (isAdmin && newItem));
+    const closeDetail = () => {
+        setSelected(null);
+        setSelectedAssetId(null);
+        setSelectedCableId(null);
+        setNewItem(null);
+    };
     const plnAssets = assets.filter((a) => a.kind === 'pln');
     const trafoAssets = assets.filter((a) => a.kind === 'trafo');
     // Zona untuk form gedung baru, diambil dari gedung yang sudah ada.
@@ -1172,7 +1186,17 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                     )}
                 </div>
 
-                <aside className="w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 overflow-y-auto p-4 space-y-4">
+                <aside ref={asideRef} className="w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 overflow-y-auto p-4 space-y-4">
+                    {/* Sedang melihat detail: daftar disembunyikan, tombol kembali di atas. */}
+                    {detailOpen && (
+                        <button
+                            onClick={closeDetail}
+                            className="flex items-center gap-1 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                        >
+                            <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+                            Kembali ke daftar
+                        </button>
+                    )}
                     {/* Form item baru setelah admin klik di peta. */}
                     {isAdmin && newItem && newItem.kind === 'building' && (
                         <NewBuildingForm
@@ -1203,6 +1227,122 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                                 selectAsset(a.id);
                             }}
                         />
+                    )}
+
+                    {/* Gedung terpilih (foto, status, sumber listrik) tampil paling atas seperti aset. */}
+                    {selectedBuilding && (
+                        <section className="rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-transparent p-3 text-sm space-y-2">
+                            <h2 className="font-semibold">{selectedBuilding.name} ({selectedBuilding.code})</h2>
+                            {/* Mode demo tidak memakai API, jadi tidak ada foto. */}
+                            {!demo && (
+                                <BuildingPhoto
+                                    key={selectedBuilding.id}
+                                    buildingId={selectedBuilding.id}
+                                    buildingName={selectedBuilding.name}
+                                    canEdit={isAdmin}
+                                    className="aspect-video"
+                                />
+                            )}
+                            {!demo && (
+                                <Link to={`/building/${selectedBuilding.id}`} className="inline-block text-xs underline text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                                    Buka halaman detail gedung →
+                                </Link>
+                            )}
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                {selectedLive
+                                    ? `${selectedLive.online ? 'Online' : 'Tidak ada data'} · terakhir ${fmtTime(selectedLive.lastSeen)}`
+                                    : 'Belum ada data MQTT sejak server dijalankan'}
+                            </p>
+                            <p className="text-xs text-slate-600 dark:text-slate-300">
+                                Disuplai dari: {supplyChain(selectedBuilding.feederAssetId)
+                                    ?? <span className="text-orange-600 dark:text-orange-300">belum tersambung ke trafo</span>}
+                                {cables.some((c) => c.id === `lv:${selectedBuilding.id}`) && (
+                                    <button onClick={() => selectCable(`lv:${selectedBuilding.id}`)} className="ml-2 underline text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                                        {isAdmin ? 'atur jalur kabel' : 'lihat kabel'}
+                                    </button>
+                                )}
+                            </p>
+                            {selectedLive && Object.entries(selectedLive.sensors).map(([sensorId, params]) => (
+                                <div key={sensorId}>
+                                    <div className="text-xs font-medium text-slate-600 dark:text-slate-300">Sensor {sensorId}</div>
+                                    <table className="w-full text-xs">
+                                        <tbody>
+                                            {Object.entries(params).map(([param, v]) => (
+                                                <tr key={param} className="border-t border-slate-200 dark:border-slate-800">
+                                                    <td className="py-0.5 text-slate-500 dark:text-slate-400">{param}</td>
+                                                    <td className="py-0.5 text-right">
+                                                        {Number.isFinite(v.value) ? v.value.toFixed(2) : '—'} {v.unit}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ))}
+                        </section>
+                    )}
+                    {isAdmin && selectedBuilding && (
+                        <section className="rounded border border-amber-400 dark:border-amber-600/50 bg-amber-50/50 dark:bg-transparent p-3 text-sm space-y-2">
+                            <h2 className="font-semibold">Sumber listrik gedung (admin)</h2>
+                            <label className="flex flex-col gap-0.5 text-xs">
+                                <span className="text-slate-500 dark:text-slate-400">Disuplai dari trafo</span>
+                                <select
+                                    value={feederDraft}
+                                    onChange={(e) => setFeederDraft(e.target.value)}
+                                    className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-slate-100"
+                                >
+                                    <option value="">— belum tersambung —</option>
+                                    {trafoAssets.map((t) => (
+                                        <option key={t.id} value={t.id}>{t.code} — {t.name}</option>
+                                    ))}
+                                </select>
+                                {trafoAssets.length === 0 && (
+                                    <span className="text-slate-500">Belum ada trafo. Tambahkan dulu lewat "+ Trafo".</span>
+                                )}
+                            </label>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={saveFeeder}
+                                    disabled={feederBusy || feederDraft === (selectedBuilding.feederAssetId ?? '')}
+                                    className="rounded bg-amber-500 px-3 py-1 text-slate-900 font-semibold disabled:opacity-50"
+                                >
+                                    {feederBusy ? 'Menyimpan…' : 'Simpan sumber'}
+                                </button>
+                                {feederMsg && <span className="text-xs text-slate-600 dark:text-slate-300">{feederMsg}</span>}
+                            </div>
+                        </section>
+                    )}
+                    {isAdmin && selectedBuilding && (
+                        <section className="rounded border border-amber-400 dark:border-amber-600/50 bg-amber-50/50 dark:bg-transparent p-3 text-sm space-y-2">
+                            <h2 className="font-semibold">Atur kotak gedung (admin)</h2>
+                            <div className="grid grid-cols-2 gap-2 text-xs">
+                                {FIELDS.map(([k, label]) => (
+                                    <label key={k} className="flex flex-col gap-0.5">
+                                        <span className="text-slate-500 dark:text-slate-400">{label}</span>
+                                        <input
+                                            type="number"
+                                            step="any"
+                                            value={draft[k] ?? ''}
+                                            onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value }))}
+                                            className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-slate-100"
+                                        />
+                                    </label>
+                                ))}
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={saveBuilding}
+                                    disabled={saving}
+                                    className="rounded bg-amber-500 px-3 py-1 text-slate-900 font-semibold disabled:opacity-50"
+                                >
+                                    {saving ? 'Menyimpan…' : 'Simpan'}
+                                </button>
+                                {saveMsg && <span className="text-xs text-slate-600 dark:text-slate-300">{saveMsg}</span>}
+                            </div>
+                            <p className="text-xs text-slate-500">
+                                w = lebar, d = panjang (meter); rot = putaran (derajat); fl = jumlah lantai; fh = tinggi per lantai (meter).
+                            </p>
+                        </section>
                     )}
 
                     {/* Sambungan & beban aset terpilih (untuk semua user). */}
@@ -1321,6 +1461,8 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                         )
                     )}
 
+                    {/* Daftar gedung/aset hanya tampil kalau tidak sedang melihat detail. */}
+                    {!detailOpen && (<>
                     <section>
                         <h2 className="text-sm font-semibold mb-2">Gedung ({withCoords.length} di peta)</h2>
                         <ul className="space-y-1 text-sm">
@@ -1364,106 +1506,8 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                             </ul>
                         </section>
                     )}
+                    </>)}
 
-                    {selectedBuilding && (
-                        <section className="rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-transparent p-3 text-sm space-y-2">
-                            <h2 className="font-semibold">{selectedBuilding.name} ({selectedBuilding.code})</h2>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                                {selectedLive
-                                    ? `${selectedLive.online ? 'Online' : 'Tidak ada data'} · terakhir ${fmtTime(selectedLive.lastSeen)}`
-                                    : 'Belum ada data MQTT sejak server dijalankan'}
-                            </p>
-                            <p className="text-xs text-slate-600 dark:text-slate-300">
-                                Disuplai dari: {supplyChain(selectedBuilding.feederAssetId)
-                                    ?? <span className="text-orange-600 dark:text-orange-300">belum tersambung ke trafo</span>}
-                                {cables.some((c) => c.id === `lv:${selectedBuilding.id}`) && (
-                                    <button onClick={() => selectCable(`lv:${selectedBuilding.id}`)} className="ml-2 underline text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-                                        {isAdmin ? 'atur jalur kabel' : 'lihat kabel'}
-                                    </button>
-                                )}
-                            </p>
-                            {selectedLive && Object.entries(selectedLive.sensors).map(([sensorId, params]) => (
-                                <div key={sensorId}>
-                                    <div className="text-xs font-medium text-slate-600 dark:text-slate-300">Sensor {sensorId}</div>
-                                    <table className="w-full text-xs">
-                                        <tbody>
-                                            {Object.entries(params).map(([param, v]) => (
-                                                <tr key={param} className="border-t border-slate-200 dark:border-slate-800">
-                                                    <td className="py-0.5 text-slate-500 dark:text-slate-400">{param}</td>
-                                                    <td className="py-0.5 text-right">
-                                                        {Number.isFinite(v.value) ? v.value.toFixed(2) : '—'} {v.unit}
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            ))}
-                        </section>
-                    )}
-                    {isAdmin && selectedBuilding && (
-                        <section className="rounded border border-amber-400 dark:border-amber-600/50 bg-amber-50/50 dark:bg-transparent p-3 text-sm space-y-2">
-                            <h2 className="font-semibold">Sumber listrik gedung (admin)</h2>
-                            <label className="flex flex-col gap-0.5 text-xs">
-                                <span className="text-slate-500 dark:text-slate-400">Disuplai dari trafo</span>
-                                <select
-                                    value={feederDraft}
-                                    onChange={(e) => setFeederDraft(e.target.value)}
-                                    className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-slate-100"
-                                >
-                                    <option value="">— belum tersambung —</option>
-                                    {trafoAssets.map((t) => (
-                                        <option key={t.id} value={t.id}>{t.code} — {t.name}</option>
-                                    ))}
-                                </select>
-                                {trafoAssets.length === 0 && (
-                                    <span className="text-slate-500">Belum ada trafo. Tambahkan dulu lewat "+ Trafo".</span>
-                                )}
-                            </label>
-                            <div className="flex items-center gap-2">
-                                <button
-                                    onClick={saveFeeder}
-                                    disabled={feederBusy || feederDraft === (selectedBuilding.feederAssetId ?? '')}
-                                    className="rounded bg-amber-500 px-3 py-1 text-slate-900 font-semibold disabled:opacity-50"
-                                >
-                                    {feederBusy ? 'Menyimpan…' : 'Simpan sumber'}
-                                </button>
-                                {feederMsg && <span className="text-xs text-slate-600 dark:text-slate-300">{feederMsg}</span>}
-                            </div>
-                        </section>
-                    )}
-                    {isAdmin && selectedBuilding && (
-                        <section className="rounded border border-amber-400 dark:border-amber-600/50 bg-amber-50/50 dark:bg-transparent p-3 text-sm space-y-2">
-                            <h2 className="font-semibold">Atur kotak gedung (admin)</h2>
-                            <div className="grid grid-cols-2 gap-2 text-xs">
-                                {FIELDS.map(([k, label]) => (
-                                    <label key={k} className="flex flex-col gap-0.5">
-                                        <span className="text-slate-500 dark:text-slate-400">{label}</span>
-                                        <input
-                                            type="number"
-                                            step="any"
-                                            value={draft[k] ?? ''}
-                                            onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value }))}
-                                            className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-slate-100"
-                                        />
-                                    </label>
-                                ))}
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <button
-                                    onClick={saveBuilding}
-                                    disabled={saving}
-                                    className="rounded bg-amber-500 px-3 py-1 text-slate-900 font-semibold disabled:opacity-50"
-                                >
-                                    {saving ? 'Menyimpan…' : 'Simpan'}
-                                </button>
-                                {saveMsg && <span className="text-xs text-slate-600 dark:text-slate-300">{saveMsg}</span>}
-                            </div>
-                            <p className="text-xs text-slate-500">
-                                w = lebar, d = panjang (meter); rot = putaran (derajat); fl = jumlah lantai; fh = tinggi per lantai (meter).
-                            </p>
-                        </section>
-                    )}
                 </aside>
             </div>
         </div>

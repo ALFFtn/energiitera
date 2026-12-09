@@ -17,6 +17,7 @@ import weatherRoutes from './routes/weather.routes';
 import usersRoutes from './routes/users.routes';
 import liveRoutes from './routes/live.routes';
 import gridAssetsRoutes from './routes/gridAssets.routes';
+import buildingPhotosRoutes from './routes/buildingPhotos.routes';
 
 const app = express();
 const httpServer = createServer(app);
@@ -62,6 +63,7 @@ app.use('/api/weather', weatherRoutes);
 app.use('/api', usersRoutes);       // Includes /users (admin-only)
 app.use('/api', liveRoutes);        // Includes /live/buildings (snapshot MQTT)
 app.use('/api', gridAssetsRoutes);  // Includes /grid-assets (trafo, sumber PLN; tulis = admin)
+app.use('/api', buildingPhotosRoutes); // Includes /buildings/:id/photo (lihat = login, ubah = admin)
 
 // Error handling
 app.use(notFound);
