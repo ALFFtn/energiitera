@@ -5,6 +5,7 @@ import { dataProcessor } from './dataProcessor';
 import { BatchWriter } from './batchWriter';
 import { connectivityMonitor } from './connectivityMonitor';
 import { saveSensorReading, flushSensorReadings } from '../services/sensorReadingService';
+import { liveStore } from './liveStore';
 
 export interface WorkerConfig {
     mqtt: {
@@ -103,6 +104,8 @@ export class Worker {
         // Handle individual parameter updates from buildings
         this.mqttService.on('parameter', ({ zoneCode, buildingCode, sensorId, parameter, value, unit }) => {
             this.metricsCount++;
+            // Simpan snapshot terakhir untuk endpoint /api/live/buildings
+            liveStore.update(zoneCode, buildingCode, sensorId, parameter, value, unit);
             // Broadcast to Socket.io clients
             socketService.broadcastBuildingSensor(zoneCode, buildingCode, sensorId, parameter, value, unit);
 
