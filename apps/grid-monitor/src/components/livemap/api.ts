@@ -66,7 +66,8 @@ export interface BuildingInfo {
     code: string;
     name: string;
     status: string;
-    mapCoordinates: { lat?: number; lng?: number; lon?: number } | string | null;
+    // Posisi + kotak gedung di peta: { lat, lng, w, d, rot, fl, fh } (lihat coordsOf di LiveMap.tsx).
+    mapCoordinates: { lat?: number; lng?: number; lon?: number; w?: number; d?: number; rot?: number; fl?: number; fh?: number } | string | null;
     zone?: ZoneOption | null;
     // Trafo (grid_assets) yang menyuplai gedung ini.
     feederAssetId?: string | null;
