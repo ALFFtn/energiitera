@@ -19,7 +19,7 @@ import { DemoHeader } from '../components/common/DemoHeader';
 
 // Yang sedang ditaruh admin di peta (klik peta untuk menentukan posisi).
 type PlaceKind = 'building' | AssetKind;
-const PLACE_LABEL: Record<PlaceKind, string> = { building: 'Gedung', ...ASSET_LABEL };
+const PLACE_LABEL: Record<PlaceKind, string> = { building: 'Building', ...ASSET_LABEL };
 // Warna titik aset di peta (CSS, dipakai juga di legenda).
 const ASSET_COLOR: Record<AssetKind, string> = { pln: '#ef4444', trafo: '#facc15' };
 // Warna kabel: PLN/trafo -> trafo (tegangan menengah) dan trafo -> gedung (tegangan rendah).
@@ -86,13 +86,13 @@ interface AssetLoad {
 
 // Field yang bisa diatur admin: kunci, label.
 const FIELDS: [string, string][] = [
-    ['lat', 'Lintang (lat)'],
-    ['lng', 'Bujur (lng)'],
-    ['w', 'Lebar w (m)'],
-    ['d', 'Panjang d (m)'],
-    ['rot', 'Rotasi (°)'],
-    ['fl', 'Jumlah lantai'],
-    ['fh', 'Tinggi/lantai (m)'],
+    ['lat', 'Latitude (lat)'],
+    ['lng', 'Longitude (lng)'],
+    ['w', 'Width w (m)'],
+    ['d', 'Length d (m)'],
+    ['rot', 'Rotation (°)'],
+    ['fl', 'Floors'],
+    ['fh', 'Height per floor (m)'],
 ];
 
 // mapCoordinates sebagai objek mentah (termasuk field lama x/y yang tidak boleh hilang).
@@ -183,7 +183,7 @@ function loadCesium(): Promise<any> {
         script.onload = () => resolve(w.Cesium);
         script.onerror = () => {
             cesiumPromise = null;
-            reject(new Error('Gagal memuat CesiumJS dari CDN'));
+            reject(new Error('Failed to load CesiumJS from the CDN'));
         };
         document.head.appendChild(script);
     });
@@ -781,7 +781,7 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                 size: a.kind === 'pln' ? 16 : 13,
             }));
         if (newItem) {
-            items.push({ id: 'tmp:new', lat: newItem.lat, lng: newItem.lng, color: '#ffffff', text: `${PLACE_LABEL[newItem.kind]} baru`, size: 14 });
+            items.push({ id: 'tmp:new', lat: newItem.lat, lng: newItem.lng, color: '#ffffff', text: `New ${PLACE_LABEL[newItem.kind]}`, size: 14 });
         }
 
         const seen = new Set<string>();
@@ -931,10 +931,10 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
         try {
             if (c.owner.type === 'asset') await setAssetRoute(c.owner.id, route);
             else await setBuildingRoute(c.owner.id, route);
-            setCableMsg('Jalur tersimpan.');
+            setCableMsg('Route saved.');
         } catch (err) {
             apply(before);
-            setCableMsg(`Gagal menyimpan jalur: ${err instanceof Error ? err.message : String(err)}`);
+            setCableMsg(`Failed to save route: ${err instanceof Error ? err.message : String(err)}`);
         }
     };
     useEffect(() => { commitRouteRef.current = commitRoute; });
@@ -982,7 +982,7 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
     const selectedLive = selectedBuilding ? live.get(keyOf(selectedBuilding.code)) : undefined;
     const selectedAsset = assets.find((a) => a.id === selectedAssetId) ?? null;
     // Sidebar punya dua mode: daftar (gedung, PLN, trafo) atau detail satu item.
-    // Saat detail terbuka, daftar disembunyikan dan ada tombol "Kembali ke daftar".
+    // Saat detail terbuka, daftar disembunyikan dan ada tombol "Back to list".
     const detailOpen = !!(selectedBuilding || selectedAsset || selectedCable || (isAdmin && newItem));
     const closeDetail = () => {
         setSelected(null);
@@ -1004,7 +1004,7 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                 {title} ({list.length})
             </h2>
             {list.length === 0 ? (
-                <p className="text-xs text-slate-500">Belum ada.{isAdmin ? ` Klik "+ ${ASSET_LABEL[kind]}" di atas peta.` : ''}</p>
+                <p className="text-xs text-slate-500">None yet.{isAdmin ? ` Click "+ ${ASSET_LABEL[kind]}" above the map.` : ''}</p>
             ) : (
                 <ul className="space-y-1 text-sm">
                     {list.map((a) => (
@@ -1055,7 +1055,7 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                 : x)));
             setFeederMsg('Tersimpan.');
         } catch (err) {
-            setFeederMsg(`Gagal: ${err instanceof Error ? err.message : String(err)}`);
+            setFeederMsg(`Failed: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
             setFeederBusy(false);
         }
@@ -1077,7 +1077,7 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
             cur = parentId ? assets.find((a) => a.id === parentId) : undefined;
         }
         const reachesPln = last.kind === 'pln';
-        return `${trafo.code} — ${trafo.name}${chain.map((c) => ` ← ${c}`).join('')}${reachesPln ? '' : ' (belum sampai ke Sumber PLN)'}`;
+        return `${trafo.code} — ${trafo.name}${chain.map((c) => ` ← ${c}`).join('')}${reachesPln ? '' : ' (not yet connected to a PLN supply)'}`;
     };
 
     const saveBuilding = async () => {
@@ -1095,7 +1095,7 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
             return;
         }
         if (num('w') <= 0 || num('d') <= 0 || num('fl') <= 0 || num('fh') <= 0) {
-            setSaveMsg('Lebar, panjang, jumlah lantai, dan tinggi harus lebih dari 0.');
+            setSaveMsg('Width, length, floors and height must be greater than 0.');
             return;
         }
         const mapCoordinates = {
@@ -1123,7 +1123,7 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
             setBuildings((prev) => prev.map((x) => (x.id === id ? { ...x, mapCoordinates } : x)));
             setSaveMsg('Tersimpan.');
         } catch (err) {
-            setSaveMsg(`Gagal menyimpan: ${err instanceof Error ? err.message : String(err)}`);
+            setSaveMsg(`Failed to save: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
             setSaving(false);
         }
@@ -1133,8 +1133,8 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
         <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-background-light dark:bg-slate-950 font-display text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
             {demo ? (
                 <DemoHeader
-                    title="Live Map Demo (Simulasi)"
-                    subtitle="Topologi Jaringan 3D • Data Simulasi"
+                    title="Live Map Demo (Simulated)"
+                    subtitle="3D Grid Topology • Simulated Data"
                     icon="map"
                 />
             ) : (
@@ -1143,15 +1143,15 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 md:px-6 py-2 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111318] text-xs shrink-0">
                 <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-slate-800 dark:text-slate-100">
-                        {demo ? 'Live Map Jaringan Listrik (Simulasi)' : 'Live Map Listrik ITERA'}
+                        {demo ? 'Power Grid Live Map (Simulated)' : 'ITERA Power Live Map'}
                     </span>
                     <span className="text-slate-400">·</span>
                     <span className="text-slate-500 dark:text-slate-400">
-                        {demo ? 'Data simulasi lokal' : 'Data asli dari MQTT'} · {lastUpdate ? `update ${fmtTime(lastUpdate)}` : 'menunggu data'}
+                        {demo ? 'Locally simulated data' : 'Real data from MQTT'} · {lastUpdate ? `updated ${fmtTime(lastUpdate)}` : 'waiting for data'}
                     </span>
                 </div>
                 <span className={socketOk ? 'text-emerald-600 dark:text-lime-400 font-medium' : 'text-orange-600 dark:text-orange-400 font-medium'}>
-                    {demo ? '● Simulasi aktif' : (socketOk ? '● Realtime tersambung' : '● Realtime terputus')}
+                    {demo ? '● Simulation running' : (socketOk ? '● Real-time connected' : '● Real-time disconnected')}
                 </span>
             </div>
 
@@ -1175,13 +1175,13 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                     )}
                     {placing && (
                         <div className="absolute top-14 left-3 z-10 rounded bg-amber-500 text-slate-900 px-3 py-1.5 text-xs font-semibold shadow flex items-center gap-3">
-                            Klik di peta untuk menaruh {PLACE_LABEL[placing]} baru
-                            <button onClick={() => setPlacing(null)} className="underline">Batal</button>
+                            Click on the map to place a new {PLACE_LABEL[placing]}
+                            <button onClick={() => setPlacing(null)} className="underline">Cancel</button>
                         </div>
                     )}
                     {mapError && (
                         <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-orange-700 dark:text-orange-300">
-                            Peta tidak bisa dimuat: {mapError}. Periksa koneksi internet.
+                            The map could not be loaded: {mapError}. Check your internet connection.
                         </div>
                     )}
                 </div>
@@ -1194,7 +1194,7 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                             className="flex items-center gap-1 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                         >
                             <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-                            Kembali ke daftar
+                            Back to list
                         </button>
                     )}
                     {/* Form item baru setelah admin klik di peta. */}
@@ -1245,20 +1245,20 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                             )}
                             {!demo && (
                                 <Link to={`/building/${selectedBuilding.id}`} className="inline-block text-xs underline text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-                                    Buka halaman detail gedung →
+                                    Open building details →
                                 </Link>
                             )}
                             <p className="text-xs text-slate-500 dark:text-slate-400">
                                 {selectedLive
-                                    ? `${selectedLive.online ? 'Online' : 'Tidak ada data'} · terakhir ${fmtTime(selectedLive.lastSeen)}`
-                                    : 'Belum ada data MQTT sejak server dijalankan'}
+                                    ? `${selectedLive.online ? 'Online' : 'No data'} · last seen ${fmtTime(selectedLive.lastSeen)}`
+                                    : 'No MQTT data since the server started'}
                             </p>
                             <p className="text-xs text-slate-600 dark:text-slate-300">
-                                Disuplai dari: {supplyChain(selectedBuilding.feederAssetId)
-                                    ?? <span className="text-orange-600 dark:text-orange-300">belum tersambung ke trafo</span>}
+                                Supplied from: {supplyChain(selectedBuilding.feederAssetId)
+                                    ?? <span className="text-orange-600 dark:text-orange-300">not yet connected to a transformer</span>}
                                 {cables.some((c) => c.id === `lv:${selectedBuilding.id}`) && (
                                     <button onClick={() => selectCable(`lv:${selectedBuilding.id}`)} className="ml-2 underline text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-                                        {isAdmin ? 'atur jalur kabel' : 'lihat kabel'}
+                                        {isAdmin ? 'edit cable route' : 'view cable'}
                                     </button>
                                 )}
                             </p>
@@ -1283,21 +1283,21 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                     )}
                     {isAdmin && selectedBuilding && (
                         <section className="rounded border border-amber-400 dark:border-amber-600/50 bg-amber-50/50 dark:bg-transparent p-3 text-sm space-y-2">
-                            <h2 className="font-semibold">Sumber listrik gedung (admin)</h2>
+                            <h2 className="font-semibold">Building power supply (admin)</h2>
                             <label className="flex flex-col gap-0.5 text-xs">
-                                <span className="text-slate-500 dark:text-slate-400">Disuplai dari trafo</span>
+                                <span className="text-slate-500 dark:text-slate-400">Supplied from transformer</span>
                                 <select
                                     value={feederDraft}
                                     onChange={(e) => setFeederDraft(e.target.value)}
                                     className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-slate-100"
                                 >
-                                    <option value="">— belum tersambung —</option>
+                                    <option value="">— not connected —</option>
                                     {trafoAssets.map((t) => (
                                         <option key={t.id} value={t.id}>{t.code} — {t.name}</option>
                                     ))}
                                 </select>
                                 {trafoAssets.length === 0 && (
-                                    <span className="text-slate-500">Belum ada trafo. Tambahkan dulu lewat "+ Trafo".</span>
+                                    <span className="text-slate-500">No transformers yet. Add one first with "+ Transformer".</span>
                                 )}
                             </label>
                             <div className="flex items-center gap-2">
@@ -1306,7 +1306,7 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                                     disabled={feederBusy || feederDraft === (selectedBuilding.feederAssetId ?? '')}
                                     className="rounded bg-amber-500 px-3 py-1 text-slate-900 font-semibold disabled:opacity-50"
                                 >
-                                    {feederBusy ? 'Menyimpan…' : 'Simpan sumber'}
+                                    {feederBusy ? 'Saving…' : 'Save supply'}
                                 </button>
                                 {feederMsg && <span className="text-xs text-slate-600 dark:text-slate-300">{feederMsg}</span>}
                             </div>
@@ -1314,7 +1314,7 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                     )}
                     {isAdmin && selectedBuilding && (
                         <section className="rounded border border-amber-400 dark:border-amber-600/50 bg-amber-50/50 dark:bg-transparent p-3 text-sm space-y-2">
-                            <h2 className="font-semibold">Atur kotak gedung (admin)</h2>
+                            <h2 className="font-semibold">Building footprint (admin)</h2>
                             <div className="grid grid-cols-2 gap-2 text-xs">
                                 {FIELDS.map(([k, label]) => (
                                     <label key={k} className="flex flex-col gap-0.5">
@@ -1335,12 +1335,12 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                                     disabled={saving}
                                     className="rounded bg-amber-500 px-3 py-1 text-slate-900 font-semibold disabled:opacity-50"
                                 >
-                                    {saving ? 'Menyimpan…' : 'Simpan'}
+                                    {saving ? 'Saving…' : 'Save'}
                                 </button>
                                 {saveMsg && <span className="text-xs text-slate-600 dark:text-slate-300">{saveMsg}</span>}
                             </div>
                             <p className="text-xs text-slate-500">
-                                w = lebar, d = panjang (meter); rot = putaran (derajat); fl = jumlah lantai; fh = tinggi per lantai (meter).
+                                w = width, d = length (meters); rot = rotation (degrees); fl = number of floors; fh = height per floor (meters).
                             </p>
                         </section>
                     )}
@@ -1352,21 +1352,21 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                             <section className="rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-transparent p-3 text-sm space-y-1">
                                 <h2 className="font-semibold flex items-center gap-2">
                                     <span className="inline-block h-1 w-5 rounded" style={{ background: LINK_COLOR[selectedCable.kind] }} />
-                                    Kabel {selectedCable.fromLabel} → {selectedCable.toLabel}
+                                    Cable {selectedCable.fromLabel} → {selectedCable.toLabel}
                                 </h2>
                                 <p className="text-xs text-slate-600 dark:text-slate-300">
-                                    {selectedCable.kind === 'mv' ? 'Tegangan menengah (hulu → trafo)' : 'Tegangan rendah (trafo → gedung)'}
-                                    {' · '}{selectedCable.energized ? 'ada aliran' : 'tidak ada gedung online di hilir'}
+                                    {selectedCable.kind === 'mv' ? 'Medium voltage (upstream → transformer)' : 'Low voltage (transformer → building)'}
+                                    {' · '}{selectedCable.energized ? 'energized' : 'no online building downstream'}
                                 </p>
                                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                                    Panjang di peta ≈ {routeLengthM(lls).toFixed(0)} m · {selectedCable.route.length} belokan
+                                    Length on map ≈ {routeLengthM(lls).toFixed(0)} m · {selectedCable.route.length} bends
                                 </p>
                                 {isAdmin ? (
                                     <>
                                         <p className="text-xs text-slate-500 dark:text-slate-400">
-                                            Seret titik putih untuk menggeser belokan. Seret titik transparan di tengah ruas
-                                            untuk menambah belokan. Klik kanan atau klik dua kali titik putih untuk menghapusnya.
-                                            Ujung kabel mengikuti posisi aset/gedung. Perubahan langsung tersimpan.
+                                            Drag a white point to move a bend. Drag a transparent point in the middle of a segment
+                                            to add a bend. Right-click or double-click a white point to remove it.
+                                            Cable ends follow the asset or building position. Changes are saved immediately.
                                         </p>
                                         <div className="flex items-center gap-2 pt-1">
                                             <button
@@ -1374,16 +1374,16 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                                                 disabled={selectedCable.route.length === 0}
                                                 className="rounded border border-slate-300 dark:border-slate-600 px-3 py-1 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
                                             >
-                                                Luruskan (hapus semua belokan)
+                                                Straighten (remove all bends)
                                             </button>
                                             <button onClick={() => selectCable(null)} className="rounded border border-slate-300 dark:border-slate-600 px-3 py-1 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
-                                                Tutup
+                                                Close
                                             </button>
                                         </div>
                                         {cableMsg && <p className="text-xs text-slate-600 dark:text-slate-300">{cableMsg}</p>}
                                     </>
                                 ) : (
-                                    <p className="text-xs text-slate-500">Jalur kabel digambar admin; bisa berbeda dari jalur sebenarnya.</p>
+                                    <p className="text-xs text-slate-500">Cable routes are drawn by an admin and may differ from the actual routes.</p>
                                 )}
                             </section>
                         );
@@ -1400,32 +1400,32 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                         const upCable = cables.find((c) => c.id === `mv:${selectedAsset.id}`);
                         return (
                             <section className="rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-transparent p-3 text-sm space-y-1">
-                                <h2 className="font-semibold">Sambungan {ASSET_LABEL[selectedAsset.kind]} {selectedAsset.code}</h2>
+                                <h2 className="font-semibold">Connections of {ASSET_LABEL[selectedAsset.kind]} {selectedAsset.code}</h2>
                                 {selectedAsset.kind === 'trafo' && (
                                     <p className="text-xs text-slate-600 dark:text-slate-300">
-                                        Sumber: {src
+                                        Source: {src
                                             ? `${ASSET_LABEL[src.kind]} ${src.code} — ${src.name}`
-                                            : <span className="text-orange-600 dark:text-orange-300">belum tersambung</span>}
+                                            : <span className="text-orange-600 dark:text-orange-300">not connected</span>}
                                         {upCable && (
                                             <button onClick={() => selectCable(upCable.id)} className="ml-2 underline text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-                                                {isAdmin ? 'atur jalur kabel' : 'lihat kabel'}
+                                                {isAdmin ? 'edit cable route' : 'view cable'}
                                             </button>
                                         )}
                                     </p>
                                 )}
                                 <p className="text-xs text-slate-600 dark:text-slate-300">
-                                    Beban saat ini: {load ? `${load.kw.toFixed(1)} kW` : '—'}
-                                    {pct !== null && <> (≈{pct.toFixed(0)}% dari {selectedAsset.capacityKva} kVA)</>}
-                                    {load && <> · {load.onlineBuildings}/{load.totalBuildings} gedung online</>}
+                                    Current load: {load ? `${load.kw.toFixed(1)} kW` : '—'}
+                                    {pct !== null && <> (≈{pct.toFixed(0)}% of {selectedAsset.capacityKva} kVA)</>}
+                                    {load && <> · {load.onlineBuildings}/{load.totalBuildings} buildings online</>}
                                 </p>
                                 {selectedAsset.kind === 'trafo' && (
                                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                                        Gedung: {fedBuildings.length ? fedBuildings.map((b) => b.name).join(', ') : 'belum ada'}
+                                        Buildings: {fedBuildings.length ? fedBuildings.map((b) => b.name).join(', ') : 'none yet'}
                                     </p>
                                 )}
                                 {(selectedAsset.kind === 'pln' || fedTrafos.length > 0) && (
                                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                                        Trafo hilir: {fedTrafos.length ? fedTrafos.map((a) => a.code).join(', ') : 'belum ada'}
+                                        Downstream transformers: {fedTrafos.length ? fedTrafos.map((a) => a.code).join(', ') : 'none yet'}
                                     </p>
                                 )}
                             </section>
@@ -1451,10 +1451,10 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                             <section className="rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-transparent p-3 text-sm space-y-1">
                                 <h2 className="font-semibold">{ASSET_LABEL[selectedAsset.kind]} {selectedAsset.code}</h2>
                                 <p>{selectedAsset.name}</p>
-                                {selectedAsset.voltage && <p className="text-xs text-slate-500 dark:text-slate-400">Tegangan: {selectedAsset.voltage}</p>}
-                                {selectedAsset.capacityKva && <p className="text-xs text-slate-500 dark:text-slate-400">Kapasitas: {selectedAsset.capacityKva} kVA</p>}
+                                {selectedAsset.voltage && <p className="text-xs text-slate-500 dark:text-slate-400">Voltage: {selectedAsset.voltage}</p>}
+                                {selectedAsset.capacityKva && <p className="text-xs text-slate-500 dark:text-slate-400">Capacity: {selectedAsset.capacityKva} kVA</p>}
                                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                                    Koordinat: {selectedAsset.lat.toFixed(6)}, {selectedAsset.lng.toFixed(6)}
+                                    Coordinates: {selectedAsset.lat.toFixed(6)}, {selectedAsset.lng.toFixed(6)}
                                 </p>
                                 {selectedAsset.notes && <p className="text-xs text-slate-500 dark:text-slate-400">{selectedAsset.notes}</p>}
                             </section>
@@ -1464,7 +1464,7 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                     {/* Daftar gedung/aset hanya tampil kalau tidak sedang melihat detail. */}
                     {!detailOpen && (<>
                     <section>
-                        <h2 className="text-sm font-semibold mb-2">Gedung ({withCoords.length} di peta)</h2>
+                        <h2 className="text-sm font-semibold mb-2">Buildings ({withCoords.length} on map)</h2>
                         <ul className="space-y-1 text-sm">
                             {withCoords.map((b) => {
                                 const s = live.get(keyOf(b.code));
@@ -1486,14 +1486,14 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                         </ul>
                     </section>
 
-                    {assetList('Sumber PLN', 'pln', plnAssets)}
-                    {assetList('Trafo', 'trafo', trafoAssets)}
+                    {assetList('PLN Supply', 'pln', plnAssets)}
+                    {assetList('Transformers', 'trafo', trafoAssets)}
 
                     {withoutCoords.length > 0 && (
                         <section>
-                            <h2 className="text-sm font-semibold mb-1">Belum ada koordinat ({withoutCoords.length})</h2>
+                            <h2 className="text-sm font-semibold mb-1">No coordinates yet ({withoutCoords.length})</h2>
                             <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">
-                                Gedung ini tidak tampil di peta sampai koordinat lat/lng diisi.
+                                These buildings are not shown on the map until lat/lng coordinates are set.
                             </p>
                             <ul className="text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
                                 {withoutCoords.map((b) => (

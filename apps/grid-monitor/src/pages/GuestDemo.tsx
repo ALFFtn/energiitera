@@ -89,8 +89,8 @@ export function GuestDemo() {
     return (
         <div className="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display min-h-screen flex flex-col overflow-x-hidden">
             <DemoHeader
-                title="Gedung Demo (Contoh)"
-                subtitle="Zona Demo • Kampus Contoh • LVMDP Monitoring"
+                title="Demo Building (Sample)"
+                subtitle="Demo Zone • Sample Campus • LVMDP Monitoring"
                 icon="apartment"
             />
 
@@ -112,7 +112,7 @@ export function GuestDemo() {
                         </div>
                     </div>
                     <p className="text-slate-500 dark:text-slate-400">
-                        Contoh tampilan monitoring LVMDP dengan data simulasi. Login untuk melihat data real-time dari gedung sungguhan.
+                        Sample LVMDP monitoring view with simulated data. Log in to see real-time data from real campus buildings.
                     </p>
                 </div>
 
@@ -156,7 +156,7 @@ export function GuestDemo() {
                             <span className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Connection</span>
                         </div>
                         <p className="text-3xl font-bold">Online</p>
-                        <p className="text-xs text-green-500 mt-1">Simulasi aktif</p>
+                        <p className="text-xs text-green-500 mt-1">Simulation running</p>
                     </div>
                 </div>
 
@@ -196,7 +196,7 @@ export function GuestDemo() {
                         className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition-colors text-sm font-medium shadow-sm"
                     >
                         <span className="material-symbols-outlined text-[18px]">map</span>
-                        Buka Live Map 3D (Demo)
+                        Open the 3D Live Map (Demo)
                     </Link>
                     {([
                         { icon: 'download', label: 'Export CSV' },
@@ -208,7 +208,7 @@ export function GuestDemo() {
                             key={label}
                             to="/login"
                             className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-[#1e232e] border border-slate-200 dark:border-[#282e39] rounded-lg hover:border-primary dark:hover:border-primary transition-colors text-sm font-medium"
-                            title="Login untuk menggunakan fitur ini"
+                            title="Log in to use this feature"
                         >
                             <span className="material-symbols-outlined text-[18px]">{icon}</span>
                             {label}
@@ -219,9 +219,9 @@ export function GuestDemo() {
                 {/* CTA penutup */}
                 <div className="rounded-2xl p-8 md:p-10 bg-gradient-to-br from-primary/10 to-blue-600/10 border border-primary/20 text-center">
                     <span className="material-symbols-outlined text-4xl text-primary mb-3 block">bolt</span>
-                    <h3 className="text-2xl font-bold mb-2">Ini baru contoh — data sungguhan lebih lengkap lagi</h3>
+                    <h3 className="text-2xl font-bold mb-2">This is only a sample. The real system shows much more</h3>
                     <p className="text-slate-600 dark:text-slate-400 mb-6 max-w-xl mx-auto">
-                        Login untuk melihat data real-time dari gedung sungguhan, riwayat historis, ekspor CSV, notifikasi Telegram, dan manajemen multi-gedung.
+                        Log in to see real-time data from real buildings, full history, CSV export, Telegram notifications, and multi-building management.
                     </p>
                     <Link
                         to="/login"

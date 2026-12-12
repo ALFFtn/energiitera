@@ -13,7 +13,7 @@ export const DEMO_ASSETS: GridAsset[] = [
         lng: 105.3106,
         capacityKva: 2000,
         voltage: '20 kV',
-        notes: 'Sumber utama simulasi demo',
+        notes: 'Main supply of the demo simulation',
         parentId: null,
         parentRoute: null,
     },
@@ -21,12 +21,12 @@ export const DEMO_ASSETS: GridAsset[] = [
         id: 'demo-t1',
         kind: 'trafo',
         code: 'T1',
-        name: 'Gardu Trafo Barat (Demo)',
+        name: 'West Transformer Substation (Demo)',
         lat: -5.3584,
         lng: 105.3122,
         capacityKva: 630,
         voltage: '20/0,4 kV',
-        notes: 'Menyuplai area barat (simulasi)',
+        notes: 'Supplies the west area (simulated)',
         parentId: 'demo-pln-1',
         parentRoute: [[105.3114, -5.359]],
     },
@@ -34,24 +34,24 @@ export const DEMO_ASSETS: GridAsset[] = [
         id: 'demo-t2',
         kind: 'trafo',
         code: 'T2',
-        name: 'Gardu Trafo Timur (Demo)',
+        name: 'East Transformer Substation (Demo)',
         lat: -5.3574,
         lng: 105.3142,
         capacityKva: 400,
         voltage: '20/0,4 kV',
-        notes: 'Menyuplai laboratorium timur (simulasi)',
+        notes: 'Supplies the east laboratories (simulated)',
         parentId: 'demo-t1',
         parentRoute: [[105.3132, -5.3579]],
     },
 ];
 
-const DEMO_ZONE = { id: 'demo-zone', code: 'DEMO', name: 'Zona Demo' };
+const DEMO_ZONE = { id: 'demo-zone', code: 'DEMO', name: 'Demo Zone' };
 
 export const DEMO_BUILDINGS: BuildingInfo[] = [
     {
         id: 'demo-b-rek',
         code: 'DEMO-REK',
-        name: 'Gedung Rektorat (Demo)',
+        name: 'Rectorate Building (Demo)',
         status: 'operational',
         mapCoordinates: { lat: -5.3588, lng: 105.3131, w: 50, d: 28, rot: 0, fl: 4, fh: 4 },
         zone: DEMO_ZONE,
@@ -61,7 +61,7 @@ export const DEMO_BUILDINGS: BuildingInfo[] = [
     {
         id: 'demo-b-gku1',
         code: 'DEMO-GKU1',
-        name: 'Gedung Kuliah Umum 1 (Demo)',
+        name: 'General Lecture Building 1 (Demo)',
         status: 'operational',
         mapCoordinates: { lat: -5.3578, lng: 105.3127, w: 55, d: 24, rot: 0, fl: 3, fh: 4 },
         zone: DEMO_ZONE,
@@ -71,7 +71,7 @@ export const DEMO_BUILDINGS: BuildingInfo[] = [
     {
         id: 'demo-b-lab1',
         code: 'DEMO-LAB1',
-        name: 'Lab Terpadu 1 (Demo)',
+        name: 'Integrated Lab 1 (Demo)',
         status: 'operational',
         mapCoordinates: { lat: -5.3571, lng: 105.3151, w: 46, d: 22, rot: 0, fl: 3, fh: 4 },
         zone: DEMO_ZONE,
@@ -81,7 +81,7 @@ export const DEMO_BUILDINGS: BuildingInfo[] = [
     {
         id: 'demo-b-lab2',
         code: 'DEMO-LAB2',
-        name: 'Lab Terpadu 2 (Demo)',
+        name: 'Integrated Lab 2 (Demo)',
         status: 'operational',
         mapCoordinates: { lat: -5.358, lng: 105.3153, w: 46, d: 22, rot: 0, fl: 3, fh: 4 },
         zone: DEMO_ZONE,
@@ -91,7 +91,7 @@ export const DEMO_BUILDINGS: BuildingInfo[] = [
     {
         id: 'demo-b-perp',
         code: 'DEMO-PERP',
-        name: 'Perpustakaan Pusat (Demo)',
+        name: 'Central Library (Demo)',
         status: 'offline',
         mapCoordinates: { lat: -5.3595, lng: 105.3144, w: 44, d: 26, rot: 0, fl: 3, fh: 4 },
         zone: DEMO_ZONE,

@@ -9,7 +9,7 @@ interface DemoHeaderProps {
     statusLabel?: string;
 }
 
-export function DemoHeader({ title, subtitle, icon, statusLabel = 'Live (Simulasi)' }: DemoHeaderProps) {
+export function DemoHeader({ title, subtitle, icon, statusLabel = 'Live (Simulated)' }: DemoHeaderProps) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const location = useLocation();
     const isActive = (path: string) => location.pathname === path;
@@ -25,9 +25,9 @@ export function DemoHeader({ title, subtitle, icon, statusLabel = 'Live (Simulas
             {/* Banner mode tamu */}
             <div className="bg-primary text-white px-4 py-2 flex flex-wrap items-center justify-center gap-2 text-sm text-center shrink-0">
                 <span className="material-symbols-outlined text-[18px]">visibility</span>
-                <span className="font-medium">Mode Tamu — Data di halaman ini simulasi untuk keperluan demo/promosi, bukan data gedung sungguhan.</span>
+                <span className="font-medium">Guest mode: the data on this page is simulated for demonstration and is not real building data.</span>
                 <Link to="/login" className="underline font-semibold whitespace-nowrap hover:text-blue-100 transition-colors">
-                    Login untuk Akses Penuh →
+                    Log in for full access →
                 </Link>
             </div>
 

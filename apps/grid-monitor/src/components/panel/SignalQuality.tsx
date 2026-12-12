@@ -103,9 +103,9 @@ export function SignalQuality({ frequency = 50, thdVoltage = 0, thdCurrent = 0 }
                     <div>
                         <p
                             className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-widest"
-                            title="Meter tidak mengukur THD langsung — nilai diestimasi dari Power Factor (arus) dan ketidakseimbangan tegangan antar fasa (tegangan)."
+                            title="The meter does not measure THD directly. Values are estimated from the power factor (current) and the voltage imbalance between phases (voltage)."
                         >
-                            THD (Harmonics) <span className="font-normal normal-case tracking-normal text-slate-400 dark:text-slate-500">· estimasi</span>
+                            THD (Harmonics) <span className="font-normal normal-case tracking-normal text-slate-400 dark:text-slate-500">· estimated</span>
                         </p>
                         <div className="flex gap-4 mt-1">
                             <p className="text-lg font-black text-slate-900 dark:text-white tabular-nums">

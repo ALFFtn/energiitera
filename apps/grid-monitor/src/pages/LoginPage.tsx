@@ -91,8 +91,8 @@ export function LoginPage() {
                             Real-time Monitoring<br />System
                         </h2>
                         <p className="text-slate-400 text-base leading-relaxed max-w-sm">
-                            Secure access to the electrical Building monitoring system.
-                            Visualize loads, logging data, and know power distribution in real-time.
+                            Secure access to the electrical building monitoring system.
+                            Visualize loads, log data, and follow power distribution in real time.
                         </p>
                         <div className="mt-8 flex gap-3">
                             <div className="flex items-center gap-2 bg-black/40 backdrop-blur-md px-4 py-2 rounded-lg border border-white/10">
@@ -217,7 +217,7 @@ export function LoginPage() {
                         {/* Demo / Guest access */}
                         <div className="flex items-center gap-3">
                             <div className="h-px flex-1 bg-slate-200 dark:bg-[#3b4354]/50" />
-                            <span className="text-xs text-slate-400 dark:text-[#586275] font-medium uppercase tracking-wider">atau</span>
+                            <span className="text-xs text-slate-400 dark:text-[#586275] font-medium uppercase tracking-wider">or</span>
                             <div className="h-px flex-1 bg-slate-200 dark:bg-[#3b4354]/50" />
                         </div>
                         <Link
@@ -225,7 +225,7 @@ export function LoginPage() {
                             className="flex w-full items-center justify-center rounded-lg border border-slate-200 dark:border-[#3b4354] bg-white dark:bg-[#1b1f27] py-3.5 px-4 text-sm font-bold text-slate-700 dark:text-white hover:border-primary hover:text-primary dark:hover:text-primary transition-all active:scale-[0.99] gap-2"
                         >
                             <span className="material-symbols-outlined text-[18px]">visibility</span>
-                            <span>Masuk sebagai Tamu (Demo)</span>
+                            <span>Continue as Guest (Demo)</span>
                         </Link>
 
                         {/* Footer */}

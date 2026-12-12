@@ -51,8 +51,8 @@ export function descendantsOf(id: string, assets: GridAsset[]): Set<string> {
 }
 
 export const ASSET_LABEL: Record<AssetKind, string> = {
-    pln: 'Sumber PLN',
-    trafo: 'Trafo',
+    pln: 'PLN Supply',
+    trafo: 'Transformer',
 };
 
 export interface ZoneOption {

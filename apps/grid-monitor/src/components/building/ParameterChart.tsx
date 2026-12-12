@@ -357,7 +357,7 @@ export function ParameterChart(props: ParameterChartProps) {
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-6">
                 <div>
                     <h3 className="text-slate-900 dark:text-white text-lg font-bold">Parameter History</h3>
-                    <p className="text-slate-500 dark:text-slate-400 text-sm">Visualisasi data sensor</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-sm">Sensor data visualization</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     {/* Time range selector */}
