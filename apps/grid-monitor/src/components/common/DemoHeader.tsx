@@ -17,6 +17,7 @@ export function DemoHeader({ title, subtitle, icon, statusLabel = 'Live (Simulas
     const navLinks = [
         { path: '/demo', label: 'Monitoring', icon: 'apartment' },
         { path: '/demo/live-map', label: 'Live Map', icon: 'map' },
+        { path: '/about', label: 'About', icon: 'info' },
     ];
 
     return (

@@ -9,6 +9,7 @@ import { GuestDemo } from './pages/GuestDemo';
 import { UserManagement } from './pages/UserManagement';
 import { ProfileSettings } from './pages/ProfileSettings';
 import { LiveMap } from './pages/LiveMap';
+import { AboutPage } from './pages/AboutPage';
 import { AuthGuard } from './components/common/AuthGuard';
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/demo" element={<GuestDemo />} />
           <Route path="/demo/live-map" element={<LiveMap demo />} />
+          <Route path="/about" element={<AboutPage />} />
 
           {/* Protected */}
           <Route path="/dashboard" element={<Navigate to="/monitoring" replace />} />
