@@ -201,12 +201,6 @@ export function AboutPage() {
                                 ? <a href={links.repository} target="_blank" rel="noreferrer" className="text-primary hover:underline break-all">{links.repository}</a>
                                 : <ToFill what="repository link, or remove this line" />}
                         </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-medium">Report:</span>
-                            {links.report
-                                ? <a href={links.report} target="_blank" rel="noreferrer" className="text-primary hover:underline break-all">{links.report}</a>
-                                : <ToFill what="link to a report or paper, or remove this line" />}
-                        </div>
                     </div>
                 </Section>
             </main>

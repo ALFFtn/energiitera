@@ -36,7 +36,6 @@ export interface AboutContent {
     /** Links shown at the bottom of the page. */
     links: {
         repository: string | null;
-        report: string | null;
     };
 }
 
@@ -76,6 +75,5 @@ export const ABOUT: AboutContent = {
     impact: 'The measured load data has already been used in a real procurement decision: choosing the capacity of a generator set (genset).',
     links: {
         repository: null,
-        report: null,
     },
 };
