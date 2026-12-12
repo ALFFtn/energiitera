@@ -235,7 +235,7 @@ export function LoginPage() {
                                     Restricted Access • Authorized Personnel Only
                                 </p>
                                 <Link to="/about" className="text-xs font-medium text-primary hover:text-blue-400 transition-colors">About this project</Link>
-                                <p className="text-xs text-slate-300 dark:text-[#3b4354]">v1.0.0 • Thinqly Labs Inc.</p>
+                                <p className="text-xs text-slate-300 dark:text-[#3b4354]">v1.0.0 • © 2026 Alfin Mahmud</p>
                             </div>
                         </div>
                     </div>
