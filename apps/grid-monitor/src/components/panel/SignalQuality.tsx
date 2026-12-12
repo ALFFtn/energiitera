@@ -50,8 +50,12 @@ export function SignalQuality({ frequency = 50, thdVoltage = 0, thdCurrent = 0 }
     const freqStatus = frequency >= 49.9 && frequency <= 50.1 ? 'normal' : frequency >= 49.5 && frequency <= 50.5 ? 'warning' : 'critical';
     const freqStatusColor = freqStatus === 'normal' ? 'text-emerald-500' : freqStatus === 'warning' ? 'text-amber-500' : 'text-red-500';
 
-    const thdTotal = (thdVoltage + thdCurrent) / 2;
-    const thdStatus = thdTotal < 5 ? 'normal' : thdTotal < 8 ? 'warning' : 'critical';
+    // Status follows the voltage THD limit of IEEE 519-2014 for buses up to 1 kV (8% total,
+    // 5% for a single harmonic, used here as the warning level). Current THD is not used for
+    // the status: its IEEE 519 limit depends on the short-circuit ratio at the point of common
+    // coupling, which is not known here, and the value shown is only an upper-bound estimate
+    // from the power factor (it assumes the whole power factor loss comes from harmonics).
+    const thdStatus = thdVoltage <= 5 ? 'normal' : thdVoltage <= 8 ? 'warning' : 'critical';
     const thdStatusColor = thdStatus === 'normal' ? 'text-emerald-500' : thdStatus === 'warning' ? 'text-amber-500' : 'text-red-500';
 
     const thdBars = [
@@ -103,7 +107,7 @@ export function SignalQuality({ frequency = 50, thdVoltage = 0, thdCurrent = 0 }
                     <div>
                         <p
                             className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-widest"
-                            title="The meter does not measure THD directly. Values are estimated from the power factor (current) and the voltage imbalance between phases (voltage)."
+                            title="The meter does not measure THD directly. Voltage THD is estimated from the voltage imbalance between phases and is checked against the IEEE 519 limit for low voltage (8%). Current THD is an upper bound from the power factor, assuming all of the power factor loss comes from harmonics, so the real value is lower."
                         >
                             THD (Harmonics) <span className="font-normal normal-case tracking-normal text-slate-400 dark:text-slate-500">· estimated</span>
                         </p>
@@ -112,7 +116,7 @@ export function SignalQuality({ frequency = 50, thdVoltage = 0, thdCurrent = 0 }
                                 V: {thdVoltage.toFixed(1)}<span className="text-xs font-medium text-slate-400 dark:text-slate-500">%</span>
                             </p>
                             <p className="text-lg font-black text-slate-900 dark:text-white tabular-nums">
-                                I: {thdCurrent.toFixed(1)}<span className="text-xs font-medium text-slate-400 dark:text-slate-500">%</span>
+                                I: ≤{thdCurrent.toFixed(1)}<span className="text-xs font-medium text-slate-400 dark:text-slate-500">%</span>
                             </p>
                         </div>
                     </div>

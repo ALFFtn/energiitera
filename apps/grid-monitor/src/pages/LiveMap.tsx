@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { io, type Socket } from 'socket.io-client';
 import { API_URL, SOCKET_URL, getAuthHeaders } from '../config/api';
+import { formatTimeWIB } from '../config/datetime';
 import { useAuth } from '../components/common/AuthGuard';
 import { MonitoringHeader } from '../components/monitoring/MonitoringHeader';
 import { AssetForm } from '../components/livemap/AssetForm';
@@ -160,7 +161,7 @@ function fmtKw(v: number | null): string {
 }
 
 function fmtTime(iso: string): string {
-    return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return formatTimeWIB(new Date(iso), { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 }
 
 // Muat CesiumJS sekali saja.
@@ -701,7 +702,9 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
             seen.add(id);
             const snap = live.get(keyOf(b.code));
             statusRef.current.set(id, !snap ? 'none' : snap.online ? 'online' : 'stale');
-            const label = `${b.name} · ${fmtKw(snap?.powerKw ?? null)}`;
+            // Two short lines instead of one long one, so neighbouring labels overlap less.
+            // The "(Demo)" suffix is dropped on the map only: the banner and side list already say the data is simulated.
+            const label = `${b.name.replace(/ \(Demo\)$/, '')}\n${fmtKw(snap?.powerKw ?? null)}`;
 
             // Geometri berubah (ukuran/posisi diedit admin): buat ulang entity-nya.
             const sig = JSON.stringify(pos);
@@ -740,11 +743,14 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                         text: label,
                         font: '13px sans-serif',
                         verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+                        horizontalOrigin: Cesium.HorizontalOrigin.CENTER,
                         pixelOffset: new Cesium.Cartesian2(0, -4),
                         fillColor: Cesium.Color.WHITE,
                         outlineColor: Cesium.Color.BLACK,
                         outlineWidth: 3,
                         style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+                        // Shrink labels as the camera moves away so close buildings do not cover each other.
+                        scaleByDistance: new Cesium.NearFarScalar(300, 1.0, 2500, 0.7),
                         disableDepthTestDistance: Number.POSITIVE_INFINITY,
                     },
                 });
@@ -804,7 +810,10 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
                     label: {
                         text: it.text,
                         font: '12px sans-serif',
-                        pixelOffset: new Cesium.Cartesian2(0, -18),
+                        // Below the point, so transformer and supply labels do not collide with building labels above.
+                        verticalOrigin: Cesium.VerticalOrigin.TOP,
+                        pixelOffset: new Cesium.Cartesian2(0, 12),
+                        scaleByDistance: new Cesium.NearFarScalar(300, 1.0, 2500, 0.7),
                         fillColor: Cesium.Color.WHITE,
                         outlineColor: Cesium.Color.BLACK,
                         outlineWidth: 3,

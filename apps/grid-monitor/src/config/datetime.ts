@@ -9,15 +9,15 @@
 export const APP_TIMEZONE = 'Asia/Jakarta';
 
 export function formatTimeWIB(date: Date, opts: Intl.DateTimeFormatOptions = {}): string {
-    return date.toLocaleTimeString('id-ID', { timeZone: APP_TIMEZONE, ...opts });
+    return date.toLocaleTimeString('en-GB', { timeZone: APP_TIMEZONE, ...opts });
 }
 
 export function formatDateWIB(date: Date, opts: Intl.DateTimeFormatOptions = {}): string {
-    return date.toLocaleDateString('id-ID', { timeZone: APP_TIMEZONE, ...opts });
+    return date.toLocaleDateString('en-GB', { timeZone: APP_TIMEZONE, ...opts });
 }
 
 export function formatDateTimeWIB(date: Date, opts: Intl.DateTimeFormatOptions = {}): string {
-    return date.toLocaleString('id-ID', { timeZone: APP_TIMEZONE, ...opts });
+    return date.toLocaleString('en-GB', { timeZone: APP_TIMEZONE, ...opts });
 }
 
 // WIB is a fixed UTC+7 offset year-round (Indonesia has no DST), so the

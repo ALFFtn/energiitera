@@ -59,7 +59,7 @@ export const ABOUT: AboutContent = {
         'Connected the Schneider iEM3255 smart meters to a Raspberry Pi gateway over Modbus RS485.',
         'Designed the MQTT topic structure and the backend worker that stores every reading in MySQL.',
         'Built the web dashboard with live updates, history charts and CSV export.',
-        'Built the 3D campus live map with the grid topology from the PLN supply to each building.',
+        'Built the 3D campus live map with the grid topology from the incoming supply of Perusahaan Listrik Negara (PLN), Indonesia\'s state electricity company, to each building.',
         'Added Telegram alerts for buildings or the data worker going offline.',
         'Deployed and operate the system on the campus server with Docker Compose.',
     ],
