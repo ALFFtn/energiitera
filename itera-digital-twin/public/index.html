@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Twin Listrik ITERA</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Widgets/widgets.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="band">
+  <h1>Digital twin jaringan listrik kampus ITERA</h1>
+  <p class="note">Prototipe dengan data simulasi. Posisi gardu, gedung, dan jalur kabel masih ilustratif, belum data aset ITERA. Admin bisa masuk untuk menggeser jalur, menambah gedung, dan mengubah spesifikasinya.</p>
+  <p class="status" id="status">Memuat simulasi…</p>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="bar">
+    <span class="clock" id="clock">--</span>
+    <button id="play" aria-label="Jeda simulasi">Jeda</button>
+    <div class="seg" id="speed" role="group" aria-label="Kecepatan">
+      <button data-s="1">1×</button><button data-s="60">60×</button><button data-s="600">600×</button>
+    </div>
+    <div class="seg" id="day" role="group" aria-label="Jenis hari">
+      <button data-d="kerja">Hari kerja</button><button data-d="libur">Akhir pekan</button>
+    </div>
+    <label class="note" for="hour" style="display:flex;align-items:center;gap:8px">Lompat ke jam <input type="range" id="hour" min="0" max="23" step="1"></label>
+  </div>
+
+  <div class="bar" style="margin-top:6px">
+    <button id="editBtn" class="adm" aria-pressed="false">Mode edit</button>
+    <div class="seg adm" id="tools" role="group" aria-label="Alat edit" hidden>
+      <button id="tBld" aria-pressed="false">+ Gedung</button><button id="tTr" aria-pressed="false">+ Gardu</button><button id="tCab" aria-pressed="false">+ Kabel</button>
+    </div>
+    <div class="seg" id="base" role="group" aria-label="Peta dasar">
+      <button data-b="sat">Satelit</button><button data-b="osm">Peta jalan</button>
+    </div>
+    <div class="seg" id="view" role="group" aria-label="Sudut pandang">
+      <button data-p="0">2D</button><button data-p="55">3D</button>
+    </div>
+    <button id="fitBtn">Lihat semua</button>
+    <span id="toolMsg" role="status" aria-live="polite"></span>
+    <span id="saveMsg" class="note" role="status" aria-live="polite"></span>
+    <span style="margin-left:auto"></span>
+    <button id="loginBtn" hidden>Masuk admin</button>
+    <button id="logoutBtn" hidden>Keluar (admin)</button>
+  </div>
+
+  <div class="mapwrap">
+    <div id="map" role="application" aria-label="Peta jaringan listrik kampus, klik kabel, gardu, atau gedung untuk detail"></div>
+    <div class="panel" id="editor" hidden></div>
+    <div class="panel" id="info" hidden aria-live="off"></div>
+  </div>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--ok)"></i>Beban &lt; 60%</span>
+    <span><i class="sw" style="background:var(--warn)"></i>60–85%</span>
+    <span><i class="sw" style="background:var(--crit)"></i>&gt; 85%</span>
+    <span><i class="sw" style="background:var(--sun)"></i>Aliran dari PLTS</span>
+    <span><i class="sw" style="background:repeating-linear-gradient(90deg,var(--off) 0 5px,transparent 5px 9px)"></i>Jalur rencana (belum ada kabel)</span>
+    <span><i class="sw" style="background:var(--off)"></i>Padam / breaker terbuka</span>
+  </div>
+  <p class="note" style="margin-top:6px">Klik kabel, gardu, atau gedung untuk detail. Status breaker hanya dimonitor; tombol di panel detail adalah simulasi what-if. Kabel c2 adalah tie normally open (NO) antara sistem PLN 1 dan PLN 2. Garis 20 kV lebih tebal dari feeder 400 V. Gedung diangkat sesuai jumlah lantainya dan koordinatnya tampil saat diklik. Seret kiri untuk menggeser, roda mouse atau seret kanan untuk zoom, Ctrl + seret (atau seret tengah) untuk memiringkan dan memutar globe.</p>
+
+  <div class="grid">
+    <div class="card" id="detail"></div>
+    <div class="card">
+      <h2 id="alarmTitle">Alarm aktif</h2>
+      <ul class="alarms" id="alarms"></ul>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Beban, PLTS, dan PLN</h2>
+      <div class="fig"><svg id="trend"></svg></div>
+      <div class="legend"><span><i class="sw" style="background:var(--ink)"></i>Beban kampus</span><span><i class="sw" style="background:var(--sun)"></i>PLTS</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,var(--warn) 0 5px,transparent 5px 9px)"></i>Dari PLN</span></div>
+    </div>
+    <div class="card">
+      <h2>Cakupan jalur kabel</h2>
+      <p id="covText" style="margin:0 0 6px"></p>
+      <div class="meter" style="height:14px"><div id="covBar" style="background:var(--ok)"></div></div>
+      <p class="note" id="covNote"></p>
+      <button id="reset" style="margin-top:12px">Kembalikan kondisi normal</button>
+    </div>
+  </div>
+
+  <details>
+    <summary>Data jaringan dan kalibrasi posisi</summary>
+    <p class="note">Data jaringan disimpan di server dan hanya admin yang bisa mengubahnya. Ekspor JSON untuk cadangan, ekspor GeoJSON untuk dibuka di QGIS.</p>
+    <div class="bar">
+      <button id="expJson">Ekspor JSON</button><button id="expGeo">Ekspor GeoJSON</button>
+      <button id="impBtn" class="adm">Impor JSON</button><input type="file" id="impFile" accept=".json,application/json" hidden>
+      <button id="rstData" class="danger adm">Kembalikan data bawaan</button><span class="note" id="dataMsg" role="status"></span>
+    </div>
+    <p class="note adm">Geser, putar, atau skala seluruh jaringan sekaligus supaya cocok dengan citra satelit. Pakai ini sekali di awal, lalu rapikan satu per satu di mode edit.</p>
+    <div class="nudge adm">
+      <span class="note">Geser</span>
+      <button data-n="0,1,0,1" aria-label="Geser ke utara">↑</button><button data-n="0,-1,0,1" aria-label="Geser ke selatan">↓</button>
+      <button data-n="-1,0,0,1" aria-label="Geser ke barat">←</button><button data-n="1,0,0,1" aria-label="Geser ke timur">→</button>
+      <input type="number" id="stepM" value="25" min="1" step="5" aria-label="Langkah geser (m)"><span class="note">m</span>
+      <span class="note" style="margin-left:10px">Putar</span>
+      <button data-n="0,0,-1,1" aria-label="Putar berlawanan jarum jam">⟲</button><button data-n="0,0,1,1" aria-label="Putar searah jarum jam">⟳</button>
+      <input type="number" id="stepR" value="2" min=".1" step=".5" aria-label="Langkah putar (derajat)"><span class="note">°</span>
+      <span class="note" style="margin-left:10px">Skala</span>
+      <button data-n="0,0,0,-1" aria-label="Perkecil 5 persen">−5%</button><button data-n="0,0,0,2" aria-label="Perbesar 5 persen">+5%</button>
+    </div>
+  </details>
+  <details>
+    <summary>Masukkan data beban sendiri (kW)</summary>
+    <p class="note">Tempel JSON berisi id beban dan daya dalam kW. Nilai ini menggantikan simulasi sampai dikosongkan. Id yang tersedia: <span id="ids"></span></p>
+    <textarea id="ovr" spellcheck="false">{"GKU1": 120, "LAB1": 95}</textarea>
+    <div class="bar"><button id="apply">Terapkan</button><button id="clear">Kembali ke simulasi</button><span class="note" id="ovrMsg"></span></div>
+  </details>
+  <details>
+    <summary>Cara menyambungkan ke sensor asli</summary>
+    <p>Setiap power meter atau ESP32 + PZEM mengirim data ke broker MQTT per beberapa detik, misalnya ke topik <code>itera/power/GKU1</code>:</p>
+    <pre>{"p_kw": 142.6, "v": 398.2, "i": 231.4, "pf": 0.91, "ts": "2026-11-25T10:15:00+07:00"}</pre>
+    <p>Halaman ini nanti tinggal mengganti fungsi simulasi dengan langganan MQTT over WebSocket (misalnya pustaka mqtt.js), lalu data historis disimpan di InfluxDB. Versi yang di-host di sini tidak bisa membuka koneksi ke broker luar, jadi untuk koneksi live halaman perlu dijalankan di server sendiri.</p>
+  </details>
+</div>
+
+<dialog id="loginDlg" aria-labelledby="loginTitle">
+  <form method="dialog" id="loginForm" autocomplete="on">
+    <h2 id="loginTitle">Masuk admin</h2>
+    <label class="f"><span>Nama pengguna</span><input type="text" id="lgUser" name="username" autocomplete="username" required maxlength="100"></label>
+    <label class="f"><span>Kata sandi</span><input type="password" id="lgPass" name="password" autocomplete="current-password" required maxlength="200"></label>
+    <p class="note" id="lgErr" role="alert" style="color:var(--crit);min-height:1.4em"></p>
+    <div class="bar" style="margin:6px 0 0"><button type="submit" id="lgGo">Masuk</button><button type="button" id="lgCancel">Batal</button></div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Cesium.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

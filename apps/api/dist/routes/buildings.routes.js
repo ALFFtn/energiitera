@@ -61,6 +61,44 @@ router.get('/buildings', auth_js_1.authenticate, async (_req, res, next) => {
         next(error);
     }
 });
+// Export semua gedung sebagai satu file XLSX — satu sheet per gedung (data per 5 menit).
+// Harus sebelum /buildings/:id agar "export" tidak dianggap id.
+router.get('/buildings/export/xlsx', auth_js_1.authenticate, async (req, res, next) => {
+    try {
+        const { exportReadingsAsCSV } = await import('../services/sensorReadingService.js');
+        const ExcelJS = (await import('exceljs')).default;
+        const startDate = req.query.startDate ? new Date(req.query.startDate) : undefined;
+        const endDate = req.query.endDate ? new Date(req.query.endDate) : undefined;
+        if ((startDate && isNaN(startDate.getTime())) || (endDate && isNaN(endDate.getTime()))) {
+            return res.status(400).json({ success: false, message: 'Tanggal tidak valid' });
+        }
+        const all = await buildingService_js_1.buildingService.getAllBuildings();
+        const wb = new ExcelJS.Workbook();
+        const used = new Set();
+        for (const b of all) {
+            // Nama sheet: maks 31 karakter, tanpa \ / ? * [ ] :, unik.
+            let name = String(b.name || b.code).replace(/[\\/?*\[\]:]/g, ' ').trim().slice(0, 31) || b.code;
+            if (used.has(name.toLowerCase()))
+                name = `${name.slice(0, 25)} ${b.code}`.slice(0, 31);
+            used.add(name.toLowerCase());
+            const [header, ...rows] = await exportReadingsAsCSV(b.id, startDate, endDate);
+            const ws = wb.addWorksheet(name);
+            ws.addRow(header).font = { bold: true };
+            for (const r of rows) {
+                ws.addRow(r.map((v, i) => (i > 0 && v !== '' && !isNaN(Number(v)) ? Number(v) : v)));
+            }
+            ws.views = [{ state: 'frozen', ySplit: 1 }];
+            ws.columns.forEach((c, i) => { c.width = i === 0 ? 24 : 16; });
+        }
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', `attachment; filename="buildings-${new Date().toISOString().split('T')[0]}.xlsx"`);
+        await wb.xlsx.write(res);
+        res.end();
+    }
+    catch (error) {
+        next(error);
+    }
+});
 // Static sub-routes MUST come before /:id to avoid Express matching them as an id param
 router.get('/buildings/map-data', auth_js_1.authenticate, async (req, res, next) => {
     try {
@@ -81,7 +119,7 @@ router.get('/buildings/:id', auth_js_1.authenticate, async (req, res, next) => {
         next(error);
     }
 });
-router.put('/buildings/:id', auth_js_1.authenticate, async (req, res, next) => {
+router.put('/buildings/:id', auth_js_1.authenticate, (0, auth_js_1.authorize)('admin'), async (req, res, next) => {
     try {
         const building = await buildingService_js_1.buildingService.updateBuilding(req.params.id, req.body);
         res.json({ success: true, data: building });
@@ -90,7 +128,7 @@ router.put('/buildings/:id', auth_js_1.authenticate, async (req, res, next) => {
         next(error);
     }
 });
-router.post('/buildings', auth_js_1.authenticate, async (req, res, next) => {
+router.post('/buildings', auth_js_1.authenticate, (0, auth_js_1.authorize)('admin'), async (req, res, next) => {
     try {
         const { zoneId, name, code, description, gridConnection, mapCoordinates } = req.body;
         if (!zoneId || !name || !code) {
@@ -108,7 +146,7 @@ router.post('/buildings', auth_js_1.authenticate, async (req, res, next) => {
         next(error);
     }
 });
-router.delete('/buildings/:id', auth_js_1.authenticate, async (req, res, next) => {
+router.delete('/buildings/:id', auth_js_1.authenticate, (0, auth_js_1.authorize)('admin'), async (req, res, next) => {
     try {
         const building = await buildingService_js_1.buildingService.deleteBuilding(req.params.id);
         res.json({ success: true, data: building, message: 'Building deleted successfully' });
@@ -172,7 +210,9 @@ router.get('/buildings/:id/readings/export', auth_js_1.authenticate, async (req,
     try {
         const { exportReadingsAsCSV } = await import('../services/sensorReadingService.js');
         const building = await buildingService_js_1.buildingService.getBuildingById(req.params.id);
-        const csvData = await exportReadingsAsCSV(req.params.id);
+        const startDate = req.query.startDate ? new Date(req.query.startDate) : undefined;
+        const endDate = req.query.endDate ? new Date(req.query.endDate) : undefined;
+        const csvData = await exportReadingsAsCSV(req.params.id, startDate, endDate);
         // Convert to CSV string
         const csvContent = csvData.map(row => row.join(',')).join('\n');
         // Send as file download

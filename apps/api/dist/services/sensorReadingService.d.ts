@@ -11,6 +11,8 @@ interface SensorData {
     frequency?: number;
     temperature?: number;
     energy?: number;
+    energy_import?: number;
+    energy_export?: number;
     thd_v?: number;
     thd_i?: number;
 }
@@ -36,6 +38,9 @@ export declare function getSensorReadingsBucketed(buildingId: string, startDate:
     temperature: string | null;
     thdVoltage: string | null;
     thdCurrent: string | null;
+    energy: string | null;
+    energyImport: string | null;
+    energyExport: string | null;
 }>>;
 export declare function getLatestSensorReading(buildingId: string): Promise<typeof buildingSensorReadings.$inferSelect | null>;
 export declare function getAllLatestReadings(): Promise<Array<{
@@ -43,6 +48,6 @@ export declare function getAllLatestReadings(): Promise<Array<{
     buildingCode: string;
     reading: typeof buildingSensorReadings.$inferSelect;
 }>>;
-export declare function exportReadingsAsCSV(buildingId: string): Promise<string[][]>;
+export declare function exportReadingsAsCSV(buildingId: string, startDate?: Date, endDate?: Date): Promise<string[][]>;
 export {};
 //# sourceMappingURL=sensorReadingService.d.ts.map

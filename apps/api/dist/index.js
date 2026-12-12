@@ -18,6 +18,10 @@ const alerts_routes_1 = __importDefault(require("./routes/alerts.routes"));
 const readings_routes_1 = __importDefault(require("./routes/readings.routes"));
 const analytics_routes_1 = __importDefault(require("./routes/analytics.routes"));
 const weather_routes_1 = __importDefault(require("./routes/weather.routes"));
+const users_routes_1 = __importDefault(require("./routes/users.routes"));
+const live_routes_1 = __importDefault(require("./routes/live.routes"));
+const gridAssets_routes_1 = __importDefault(require("./routes/gridAssets.routes"));
+const buildingPhotos_routes_1 = __importDefault(require("./routes/buildingPhotos.routes"));
 const app = (0, express_1.default)();
 const httpServer = (0, http_1.createServer)(app);
 // Initialize the MQTT Worker
@@ -53,6 +57,10 @@ app.use('/api/alerts', alerts_routes_1.default);
 app.use('/api', readings_routes_1.default); // Includes /readings, /grid
 app.use('/api/analytics', analytics_routes_1.default);
 app.use('/api/weather', weather_routes_1.default);
+app.use('/api', users_routes_1.default); // Includes /users (admin-only)
+app.use('/api', live_routes_1.default); // Includes /live/buildings (snapshot MQTT)
+app.use('/api', gridAssets_routes_1.default); // Includes /grid-assets (trafo, sumber PLN; tulis = admin)
+app.use('/api', buildingPhotos_routes_1.default); // Includes /buildings/:id/photo (lihat = login, ubah = admin)
 // Error handling
 app.use(errorHandler_1.notFound);
 app.use(errorHandler_1.errorHandler);

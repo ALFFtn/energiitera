@@ -29,7 +29,11 @@ class AuthService {
             email: data.email,
             passwordHash,
             name: data.name,
-            role: data.role || 'operator',
+            // 'viewer' kalau tidak dikirim -- endpoint publik /auth/register
+            // tidak pernah mengirim role (lihat auth.routes.ts), jadi semua
+            // pendaftaran mandiri otomatis jadi viewer (least privilege).
+            // Param `role` di sini tetap ada utk pemakaian internal/seed.
+            role: data.role || 'viewer',
         })
             .$returningId();
         const [user] = await database_js_1.db.select().from(index_js_1.users).where((0, drizzle_orm_1.eq)(index_js_1.users.id, result[0].id));
@@ -148,6 +152,27 @@ class AuthService {
             avatarUrl: user.avatarUrl,
             createdAt: user.createdAt,
         };
+    }
+    async changePassword(userId, currentPassword, newPassword) {
+        const user = await database_js_1.db.query.users.findFirst({
+            where: (0, drizzle_orm_1.eq)(index_js_1.users.id, userId),
+        });
+        if (!user) {
+            throw new errorHandler_js_1.AppError('User not found', 404);
+        }
+        const isValid = await bcryptjs_1.default.compare(currentPassword, user.passwordHash);
+        if (!isValid) {
+            throw new errorHandler_js_1.AppError('Current password is incorrect', 401);
+        }
+        const passwordHash = await bcryptjs_1.default.hash(newPassword, 12);
+        await database_js_1.db.update(index_js_1.users)
+            .set({ passwordHash, updatedAt: new Date() })
+            .where((0, drizzle_orm_1.eq)(index_js_1.users.id, userId));
+        // Password berubah -> putuskan semua sesi (refresh token) lama demi
+        // keamanan, termasuk sesi di perangkat lain kalau ada yang mencuri
+        // token sebelumnya. Perangkat yang sedang dipakai tetap jalan
+        // sampai access token-nya kedaluwarsa sendiri (pendek umurnya).
+        await database_js_1.db.delete(index_js_1.sessions).where((0, drizzle_orm_1.eq)(index_js_1.sessions.userId, userId));
     }
     generateAccessToken(payload) {
         return jsonwebtoken_1.default.sign(payload, env_js_1.env.JWT_SECRET, {

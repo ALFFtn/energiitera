@@ -26,4 +26,8 @@ __exportStar(require("./sensorReadings"), exports);
 __exportStar(require("./alerts"), exports);
 // Analytics
 __exportStar(require("./analytics"), exports);
+// Aset jaringan untuk live map (trafo, sumber PLN)
+__exportStar(require("./gridAssets"), exports);
+// Foto gedung (satu per gedung, disimpan sebagai blob)
+__exportStar(require("./buildingPhotos"), exports);
 //# sourceMappingURL=index.js.map

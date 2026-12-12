@@ -33,6 +33,7 @@ export declare class AuthService {
         avatarUrl: string | null;
         createdAt: Date;
     }>;
+    changePassword(userId: string, currentPassword: string, newPassword: string): Promise<void>;
     private generateAccessToken;
     private generateRefreshToken;
     private parseExpiry;

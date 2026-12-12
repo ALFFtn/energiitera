@@ -13,6 +13,8 @@ export declare class BuildingService {
                 gridConnection: string;
                 lastSyncAt: Date | null;
                 mapCoordinates: unknown;
+                feederAssetId: string | null;
+                feederRoute: unknown;
             }[];
             code: string;
             status: string;
@@ -40,6 +42,8 @@ export declare class BuildingService {
                 gridConnection: string;
                 lastSyncAt: Date | null;
                 mapCoordinates: unknown;
+                feederAssetId: string | null;
+                feederRoute: unknown;
             }[];
             code: string;
             status: string;
@@ -66,6 +70,8 @@ export declare class BuildingService {
             gridConnection: string;
             lastSyncAt: Date | null;
             mapCoordinates: unknown;
+            feederAssetId: string | null;
+            feederRoute: unknown;
         }[];
         code: string;
         status: string;
@@ -93,6 +99,8 @@ export declare class BuildingService {
             gridConnection: string;
             lastSyncAt: Date | null;
             mapCoordinates: unknown;
+            feederAssetId: string | null;
+            feederRoute: unknown;
         }[];
         code: string;
         status: string;
@@ -127,6 +135,8 @@ export declare class BuildingService {
         gridConnection: string;
         lastSyncAt: Date | null;
         mapCoordinates: unknown;
+        feederAssetId: string | null;
+        feederRoute: unknown;
     }[]>;
     getBuildingsByZone(zoneId: string): Promise<{
         code: string;
@@ -139,6 +149,8 @@ export declare class BuildingService {
         gridConnection: string;
         lastSyncAt: Date | null;
         mapCoordinates: unknown;
+        feederAssetId: string | null;
+        feederRoute: unknown;
     }[]>;
     getBuildingById(id: string): Promise<{
         zone: {
@@ -166,6 +178,8 @@ export declare class BuildingService {
         gridConnection: string;
         lastSyncAt: Date | null;
         mapCoordinates: unknown;
+        feederAssetId: string | null;
+        feederRoute: unknown;
     }>;
     updateBuilding(id: string, data: Partial<NewBuilding>): Promise<{
         code: string;
@@ -178,6 +192,8 @@ export declare class BuildingService {
         gridConnection: string;
         lastSyncAt: Date | null;
         mapCoordinates: unknown;
+        feederAssetId: string | null;
+        feederRoute: unknown;
     }>;
     createBuilding(data: {
         zoneId: string;
@@ -212,6 +228,8 @@ export declare class BuildingService {
         gridConnection: string;
         lastSyncAt: Date | null;
         mapCoordinates: unknown;
+        feederAssetId: string | null;
+        feederRoute: unknown;
     }>;
     deleteBuilding(id: string): Promise<{
         code: string;
@@ -224,6 +242,8 @@ export declare class BuildingService {
         gridConnection: string;
         lastSyncAt: Date | null;
         mapCoordinates: unknown;
+        feederAssetId: string | null;
+        feederRoute: unknown;
     }>;
     getBuildingsMapData(zoneId?: string): Promise<{
         id: string;

@@ -257,6 +257,40 @@ export declare const buildingSensorReadings: import("drizzle-orm/mysql-core").My
             identity: undefined;
             generated: undefined;
         }, {}, {}>;
+        energyImport: import("drizzle-orm/mysql-core").MySqlColumn<{
+            name: "energy_import";
+            tableName: "building_sensor_readings";
+            dataType: "string";
+            columnType: "MySqlDecimal";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        energyExport: import("drizzle-orm/mysql-core").MySqlColumn<{
+            name: "energy_export";
+            tableName: "building_sensor_readings";
+            dataType: "string";
+            columnType: "MySqlDecimal";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
         thdVoltage: import("drizzle-orm/mysql-core").MySqlColumn<{
             name: "thd_voltage";
             tableName: "building_sensor_readings";

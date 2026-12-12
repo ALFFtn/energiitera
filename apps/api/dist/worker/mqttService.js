@@ -11,7 +11,7 @@ class MqttService extends events_1.EventEmitter {
     config;
     isConnected = false;
     reconnectAttempts = 0;
-    maxReconnectAttempts = 10;
+    intentionalDisconnect = false;
     constructor(config) {
         super();
         this.config = config;
@@ -35,6 +35,9 @@ class MqttService extends events_1.EventEmitter {
                 this.reconnectAttempts = 0;
                 console.log('✅ MQTT connected successfully');
                 this.subscribeToTopics();
+                // Dipancarkan setiap kali konek, termasuk saat reconnect setelah
+                // putus -- dipakai ConnectivityMonitor untuk deteksi pemulihan.
+                this.emit('connect');
                 resolve();
             });
             this.client.on('error', (error) => {
@@ -47,15 +50,20 @@ class MqttService extends events_1.EventEmitter {
             this.client.on('close', () => {
                 this.isConnected = false;
                 console.log('⚠️ MQTT connection closed');
-                this.emit('disconnected');
+                // Jangan anggap ini gangguan kalau memang kita yang mematikan
+                // koneksi (mis. saat deploy/restart API secara sengaja).
+                if (!this.intentionalDisconnect) {
+                    this.emit('disconnected');
+                }
             });
             this.client.on('reconnect', () => {
                 this.reconnectAttempts++;
                 console.log(`🔄 MQTT reconnecting... (attempt ${this.reconnectAttempts})`);
-                if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-                    console.error('❌ Max reconnect attempts reached');
-                    this.client?.end();
-                }
+                // Tidak ada batas percobaan: mqtt.js akan terus mencoba setiap
+                // reconnectPeriod (5s) sampai broker bisa dihubungi lagi.
+                // Sebelumnya di sini koneksi dimatikan paksa setelah 10x gagal,
+                // sehingga worker berhenti total dan tidak pernah pulih sendiri
+                // meski broker sudah kembali normal (lihat HANDOFF.md TODO #2).
             });
             this.client.on('message', (topic, message) => {
                 this.handleMessage(topic, message);
@@ -234,6 +242,7 @@ class MqttService extends events_1.EventEmitter {
     }
     disconnect() {
         if (this.client) {
+            this.intentionalDisconnect = true;
             this.client.end();
             this.isConnected = false;
             console.log('🔌 MQTT disconnected');

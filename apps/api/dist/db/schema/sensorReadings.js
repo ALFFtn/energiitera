@@ -29,6 +29,9 @@ exports.buildingSensorReadings = (0, mysql_core_1.mysqlTable)('building_sensor_r
     frequency: (0, mysql_core_1.decimal)('frequency', { precision: 6, scale: 3 }),
     temperature: (0, mysql_core_1.decimal)('temperature', { precision: 5, scale: 2 }),
     energy: (0, mysql_core_1.decimal)('energy', { precision: 12, scale: 2 }),
+    // Energy counters (kumulatif, dari topic MQTT energy_import/energy_export)
+    energyImport: (0, mysql_core_1.decimal)('energy_import', { precision: 12, scale: 2 }),
+    energyExport: (0, mysql_core_1.decimal)('energy_export', { precision: 12, scale: 2 }),
     // THD
     thdVoltage: (0, mysql_core_1.decimal)('thd_voltage', { precision: 5, scale: 2 }),
     thdCurrent: (0, mysql_core_1.decimal)('thd_current', { precision: 5, scale: 2 }),

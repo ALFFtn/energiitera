@@ -1,0 +1,171 @@
+From 3b9fd2079e81f69a54ec7151aa9c5a2e1caffe3d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 13:51:57 +0000
+Subject: [PATCH] fix: judul tab, jam 24 jam, penjelasan PLN, label peta,
+ status THD
+
+- index.html: judul tab jadi GridMonitor | Campus Energy Monitoring
+- datetime: format en-GB (24 jam, titik dua), jam peta ikut WIB
+- About: PLN ditulis lengkap sekali (Perusahaan Listrik Negara)
+- Live map: label gedung dua baris dan mengecil saat kamera menjauh,
+  label trafo/PLN dipindah ke bawah titik
+- THD: status pakai batas THD tegangan IEEE 519-2014 untuk <= 1 kV
+  (8%), THD arus ditampilkan sebagai batas atas estimasi
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ apps/grid-monitor/index.html                      |  2 +-
+ .../src/components/panel/SignalQuality.tsx        | 12 ++++++++----
+ apps/grid-monitor/src/config/about.ts             |  2 +-
+ apps/grid-monitor/src/config/datetime.ts          |  6 +++---
+ apps/grid-monitor/src/pages/LiveMap.tsx           | 15 ++++++++++++---
+ 5 files changed, 25 insertions(+), 12 deletions(-)
+
+diff --git a/apps/grid-monitor/index.html b/apps/grid-monitor/index.html
+index f07a645..493e04b 100644
+--- a/apps/grid-monitor/index.html
++++ b/apps/grid-monitor/index.html
+@@ -4,7 +4,7 @@
+     <meta charset="UTF-8" />
+     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-    <title>GridMonitor - Analytics & Reporting</title>
++    <title>GridMonitor | Campus Energy Monitoring</title>
+     <!-- Fonts -->
+     <link href="https://fonts.googleapis.com" rel="preconnect"/>
+     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+diff --git a/apps/grid-monitor/src/components/panel/SignalQuality.tsx b/apps/grid-monitor/src/components/panel/SignalQuality.tsx
+index ccf06c7..c78c600 100644
+--- a/apps/grid-monitor/src/components/panel/SignalQuality.tsx
++++ b/apps/grid-monitor/src/components/panel/SignalQuality.tsx
+@@ -50,8 +50,12 @@ export function SignalQuality({ frequency = 50, thdVoltage = 0, thdCurrent = 0 }
+     const freqStatus = frequency >= 49.9 && frequency <= 50.1 ? 'normal' : frequency >= 49.5 && frequency <= 50.5 ? 'warning' : 'critical';
+     const freqStatusColor = freqStatus === 'normal' ? 'text-emerald-500' : freqStatus === 'warning' ? 'text-amber-500' : 'text-red-500';
+ 
+-    const thdTotal = (thdVoltage + thdCurrent) / 2;
+-    const thdStatus = thdTotal < 5 ? 'normal' : thdTotal < 8 ? 'warning' : 'critical';
++    // Status follows the voltage THD limit of IEEE 519-2014 for buses up to 1 kV (8% total,
++    // 5% for a single harmonic, used here as the warning level). Current THD is not used for
++    // the status: its IEEE 519 limit depends on the short-circuit ratio at the point of common
++    // coupling, which is not known here, and the value shown is only an upper-bound estimate
++    // from the power factor (it assumes the whole power factor loss comes from harmonics).
++    const thdStatus = thdVoltage <= 5 ? 'normal' : thdVoltage <= 8 ? 'warning' : 'critical';
+     const thdStatusColor = thdStatus === 'normal' ? 'text-emerald-500' : thdStatus === 'warning' ? 'text-amber-500' : 'text-red-500';
+ 
+     const thdBars = [
+@@ -103,7 +107,7 @@ export function SignalQuality({ frequency = 50, thdVoltage = 0, thdCurrent = 0 }
+                     <div>
+                         <p
+                             className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-widest"
+-                            title="The meter does not measure THD directly. Values are estimated from the power factor (current) and the voltage imbalance between phases (voltage)."
++                            title="The meter does not measure THD directly. Voltage THD is estimated from the voltage imbalance between phases and is checked against the IEEE 519 limit for low voltage (8%). Current THD is an upper bound from the power factor, assuming all of the power factor loss comes from harmonics, so the real value is lower."
+                         >
+                             THD (Harmonics) <span className="font-normal normal-case tracking-normal text-slate-400 dark:text-slate-500">· estimated</span>
+                         </p>
+@@ -112,7 +116,7 @@ export function SignalQuality({ frequency = 50, thdVoltage = 0, thdCurrent = 0 }
+                                 V: {thdVoltage.toFixed(1)}<span className="text-xs font-medium text-slate-400 dark:text-slate-500">%</span>
+                             </p>
+                             <p className="text-lg font-black text-slate-900 dark:text-white tabular-nums">
+-                                I: {thdCurrent.toFixed(1)}<span className="text-xs font-medium text-slate-400 dark:text-slate-500">%</span>
++                                I: ≤{thdCurrent.toFixed(1)}<span className="text-xs font-medium text-slate-400 dark:text-slate-500">%</span>
+                             </p>
+                         </div>
+                     </div>
+diff --git a/apps/grid-monitor/src/config/about.ts b/apps/grid-monitor/src/config/about.ts
+index 8825c61..c5ce398 100644
+--- a/apps/grid-monitor/src/config/about.ts
++++ b/apps/grid-monitor/src/config/about.ts
+@@ -59,7 +59,7 @@ export const ABOUT: AboutContent = {
+         'Connected the Schneider iEM3255 smart meters to a Raspberry Pi gateway over Modbus RS485.',
+         'Designed the MQTT topic structure and the backend worker that stores every reading in MySQL.',
+         'Built the web dashboard with live updates, history charts and CSV export.',
+-        'Built the 3D campus live map with the grid topology from the PLN supply to each building.',
++        'Built the 3D campus live map with the grid topology from the incoming supply of Perusahaan Listrik Negara (PLN), Indonesia\'s state electricity company, to each building.',
+         'Added Telegram alerts for buildings or the data worker going offline.',
+         'Deployed and operate the system on the campus server with Docker Compose.',
+     ],
+diff --git a/apps/grid-monitor/src/config/datetime.ts b/apps/grid-monitor/src/config/datetime.ts
+index adbc190..f67e69a 100644
+--- a/apps/grid-monitor/src/config/datetime.ts
++++ b/apps/grid-monitor/src/config/datetime.ts
+@@ -9,15 +9,15 @@
+ export const APP_TIMEZONE = 'Asia/Jakarta';
+ 
+ export function formatTimeWIB(date: Date, opts: Intl.DateTimeFormatOptions = {}): string {
+-    return date.toLocaleTimeString('id-ID', { timeZone: APP_TIMEZONE, ...opts });
++    return date.toLocaleTimeString('en-GB', { timeZone: APP_TIMEZONE, ...opts });
+ }
+ 
+ export function formatDateWIB(date: Date, opts: Intl.DateTimeFormatOptions = {}): string {
+-    return date.toLocaleDateString('id-ID', { timeZone: APP_TIMEZONE, ...opts });
++    return date.toLocaleDateString('en-GB', { timeZone: APP_TIMEZONE, ...opts });
+ }
+ 
+ export function formatDateTimeWIB(date: Date, opts: Intl.DateTimeFormatOptions = {}): string {
+-    return date.toLocaleString('id-ID', { timeZone: APP_TIMEZONE, ...opts });
++    return date.toLocaleString('en-GB', { timeZone: APP_TIMEZONE, ...opts });
+ }
+ 
+ // WIB is a fixed UTC+7 offset year-round (Indonesia has no DST), so the
+diff --git a/apps/grid-monitor/src/pages/LiveMap.tsx b/apps/grid-monitor/src/pages/LiveMap.tsx
+index 9c38477..6daa691 100644
+--- a/apps/grid-monitor/src/pages/LiveMap.tsx
++++ b/apps/grid-monitor/src/pages/LiveMap.tsx
+@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import { Link } from 'react-router-dom';
+ import { io, type Socket } from 'socket.io-client';
+ import { API_URL, SOCKET_URL, getAuthHeaders } from '../config/api';
++import { formatTimeWIB } from '../config/datetime';
+ import { useAuth } from '../components/common/AuthGuard';
+ import { MonitoringHeader } from '../components/monitoring/MonitoringHeader';
+ import { AssetForm } from '../components/livemap/AssetForm';
+@@ -160,7 +161,7 @@ function fmtKw(v: number | null): string {
+ }
+ 
+ function fmtTime(iso: string): string {
+-    return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
++    return formatTimeWIB(new Date(iso), { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+ }
+ 
+ // Muat CesiumJS sekali saja.
+@@ -701,7 +702,9 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
+             seen.add(id);
+             const snap = live.get(keyOf(b.code));
+             statusRef.current.set(id, !snap ? 'none' : snap.online ? 'online' : 'stale');
+-            const label = `${b.name} · ${fmtKw(snap?.powerKw ?? null)}`;
++            // Two short lines instead of one long one, so neighbouring labels overlap less.
++            // The "(Demo)" suffix is dropped on the map only: the banner and side list already say the data is simulated.
++            const label = `${b.name.replace(/ \(Demo\)$/, '')}\n${fmtKw(snap?.powerKw ?? null)}`;
+ 
+             // Geometri berubah (ukuran/posisi diedit admin): buat ulang entity-nya.
+             const sig = JSON.stringify(pos);
+@@ -740,11 +743,14 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
+                         text: label,
+                         font: '13px sans-serif',
+                         verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
++                        horizontalOrigin: Cesium.HorizontalOrigin.CENTER,
+                         pixelOffset: new Cesium.Cartesian2(0, -4),
+                         fillColor: Cesium.Color.WHITE,
+                         outlineColor: Cesium.Color.BLACK,
+                         outlineWidth: 3,
+                         style: Cesium.LabelStyle.FILL_AND_OUTLINE,
++                        // Shrink labels as the camera moves away so close buildings do not cover each other.
++                        scaleByDistance: new Cesium.NearFarScalar(300, 1.0, 2500, 0.7),
+                         disableDepthTestDistance: Number.POSITIVE_INFINITY,
+                     },
+                 });
+@@ -804,7 +810,10 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
+                     label: {
+                         text: it.text,
+                         font: '12px sans-serif',
+-                        pixelOffset: new Cesium.Cartesian2(0, -18),
++                        // Below the point, so transformer and supply labels do not collide with building labels above.
++                        verticalOrigin: Cesium.VerticalOrigin.TOP,
++                        pixelOffset: new Cesium.Cartesian2(0, 12),
++                        scaleByDistance: new Cesium.NearFarScalar(300, 1.0, 2500, 0.7),
+                         fillColor: Cesium.Color.WHITE,
+                         outlineColor: Cesium.Color.BLACK,
+                         outlineWidth: 3,
+-- 
+2.43.0
+

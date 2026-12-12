@@ -16,7 +16,7 @@ export declare class MqttService extends EventEmitter {
     private config;
     private isConnected;
     private reconnectAttempts;
-    private maxReconnectAttempts;
+    private intentionalDisconnect;
     constructor(config: MqttServiceConfig);
     connect(): Promise<void>;
     private subscribeToTopics;

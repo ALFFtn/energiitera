@@ -19,6 +19,9 @@ const envSchema = zod_1.z.object({
     WEATHER_CITY: zod_1.z.string().default('Bandar Lampung'),
     WEATHER_LAT: zod_1.z.string().transform(Number).default('-5.3971'),
     WEATHER_LON: zod_1.z.string().transform(Number).default('105.2668'),
+    // Notifikasi Telegram (opsional). Kosongkan untuk menonaktifkan fitur ini.
+    TELEGRAM_BOT_TOKEN: zod_1.z.string().optional(),
+    TELEGRAM_CHAT_ID: zod_1.z.string().optional(),
 });
 const parsed = envSchema.safeParse(process.env);
 if (!parsed.success) {

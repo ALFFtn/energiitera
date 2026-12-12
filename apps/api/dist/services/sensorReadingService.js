@@ -11,6 +11,7 @@ exports.exportReadingsAsCSV = exportReadingsAsCSV;
 const database_1 = require("../config/database");
 const schema_1 = require("../db/schema");
 const drizzle_orm_1 = require("drizzle-orm");
+const datetime_1 = require("../utils/datetime");
 // In-memory buffer for batching writes
 const readingsBuffer = new Map();
 // Save a sensor reading to database
@@ -62,6 +63,8 @@ async function flushSensorReadings() {
             frequency: r.data.frequency != null ? String(r.data.frequency) : undefined,
             temperature: r.data.temperature != null ? String(r.data.temperature) : undefined,
             energy: r.data.energy != null ? String(r.data.energy) : undefined,
+            energyImport: r.data.energy_import != null ? String(r.data.energy_import) : undefined,
+            energyExport: r.data.energy_export != null ? String(r.data.energy_export) : undefined,
             thdVoltage: r.data.thd_v != null ? String(r.data.thd_v) : undefined,
             thdCurrent: r.data.thd_i != null ? String(r.data.thd_i) : undefined,
         }));
@@ -102,7 +105,7 @@ async function getSensorReadingsInRange(buildingId, startDate, endDate, limit = 
 async function getSensorReadingsBucketed(buildingId, startDate, endDate, bucketSeconds) {
     const bs = bucketSeconds;
     return await database_1.db.select({
-        timestamp: (0, drizzle_orm_1.sql) `FROM_UNIXTIME(FLOOR(UNIX_TIMESTAMP(${schema_1.buildingSensorReadings.timestamp}) / ${bs}) * ${bs})`,
+        timestamp: (0, drizzle_orm_1.sql) `MIN(FROM_UNIXTIME(FLOOR(UNIX_TIMESTAMP(${schema_1.buildingSensorReadings.timestamp}) / ${bs}) * ${bs}))`,
         voltageR: (0, drizzle_orm_1.sql) `CAST(AVG(CAST(${schema_1.buildingSensorReadings.voltageR}    AS DECIMAL(10,4))) AS CHAR)`,
         voltageS: (0, drizzle_orm_1.sql) `CAST(AVG(CAST(${schema_1.buildingSensorReadings.voltageS}    AS DECIMAL(10,4))) AS CHAR)`,
         voltageT: (0, drizzle_orm_1.sql) `CAST(AVG(CAST(${schema_1.buildingSensorReadings.voltageT}    AS DECIMAL(10,4))) AS CHAR)`,
@@ -115,6 +118,11 @@ async function getSensorReadingsBucketed(buildingId, startDate, endDate, bucketS
         temperature: (0, drizzle_orm_1.sql) `CAST(AVG(CAST(${schema_1.buildingSensorReadings.temperature} AS DECIMAL(10,4))) AS CHAR)`,
         thdVoltage: (0, drizzle_orm_1.sql) `CAST(AVG(CAST(${schema_1.buildingSensorReadings.thdVoltage}  AS DECIMAL(10,4))) AS CHAR)`,
         thdCurrent: (0, drizzle_orm_1.sql) `CAST(AVG(CAST(${schema_1.buildingSensorReadings.thdCurrent}  AS DECIMAL(10,4))) AS CHAR)`,
+        // Energy is a cumulative counter, not an instantaneous reading — take
+        // the last (max) value in the bucket rather than averaging it.
+        energy: (0, drizzle_orm_1.sql) `CAST(MAX(CAST(${schema_1.buildingSensorReadings.energy}      AS DECIMAL(10,4))) AS CHAR)`,
+        energyImport: (0, drizzle_orm_1.sql) `CAST(MAX(CAST(${schema_1.buildingSensorReadings.energyImport} AS DECIMAL(10,4))) AS CHAR)`,
+        energyExport: (0, drizzle_orm_1.sql) `CAST(MAX(CAST(${schema_1.buildingSensorReadings.energyExport} AS DECIMAL(10,4))) AS CHAR)`,
     })
         .from(schema_1.buildingSensorReadings)
         .where((0, drizzle_orm_1.and)((0, drizzle_orm_1.eq)(schema_1.buildingSensorReadings.buildingId, buildingId), (0, drizzle_orm_1.gte)(schema_1.buildingSensorReadings.timestamp, startDate), (0, drizzle_orm_1.lte)(schema_1.buildingSensorReadings.timestamp, endDate)))
@@ -154,19 +162,43 @@ async function getAllLatestReadings() {
     }
     return results;
 }
-// Export readings as CSV-ready array
-async function exportReadingsAsCSV(buildingId) {
-    const readings = await getSensorReadings(buildingId, { limit: 10000 });
+// Export bucket size: agregat per 5 menit (rata-rata), bukan baris mentah
+// per ~10 detik — permintaan klien, sekaligus bikin file jauh lebih ringkas
+// untuk rentang panjang (30 hari @ 5 menit ≈ 8.640 baris, vs sebelumnya
+// cuma sanggup ~27 jam data mentah dalam batas 10.000 baris).
+const EXPORT_BUCKET_SECONDS = 300;
+// Export readings as CSV-ready array — selalu diagregasi per 5 menit.
+async function exportReadingsAsCSV(buildingId, startDate, endDate) {
+    let from = startDate;
+    let to = endDate;
+    if (!from || !to) {
+        // Tanpa rentang eksplisit = ekspor semua data yang ada: cari rentang
+        // tanggal sungguhan dari data yang tersimpan, bukan sekadar N baris
+        // terakhir (yang dulu, dgn data mentah, cuma menjangkau ~1 hari).
+        const [bounds] = await database_1.db.select({
+            minTs: (0, drizzle_orm_1.sql) `MIN(${schema_1.buildingSensorReadings.timestamp})`,
+            maxTs: (0, drizzle_orm_1.sql) `MAX(${schema_1.buildingSensorReadings.timestamp})`,
+        }).from(schema_1.buildingSensorReadings).where((0, drizzle_orm_1.eq)(schema_1.buildingSensorReadings.buildingId, buildingId));
+        if (!bounds?.minTs || !bounds?.maxTs)
+            return [['Timestamp']]; // tidak ada data sama sekali
+        from = from ?? new Date(bounds.minTs);
+        to = to ?? new Date(bounds.maxTs);
+    }
+    const readings = await getSensorReadingsBucketed(buildingId, from, to, EXPORT_BUCKET_SECONDS);
     const headers = [
         'Timestamp',
         'Voltage R (V)', 'Voltage S (V)', 'Voltage T (V)',
         'Current R (A)', 'Current S (A)', 'Current T (A)',
         'Power (kW)', 'Power Factor',
         'Frequency (Hz)', 'Temperature (C)', 'Energy (kWh)',
+        'Energy Import (kWh)', 'Energy Export (kWh)',
         'THD Voltage (%)', 'THD Current (%)'
     ];
     const rows = readings.map(r => [
-        r.timestamp.toISOString(),
+        // r.timestamp dari getSensorReadingsBucketed() adalah string mentah
+        // MySQL ("YYYY-MM-DD HH:mm:ss"), bukan objek Date (beda dgn query
+        // baris-mentah) -- harus dibungkus new Date() dulu.
+        (0, datetime_1.formatDateTimeWIB)(new Date(r.timestamp)),
         r.voltageR || '',
         r.voltageS || '',
         r.voltageT || '',
@@ -178,6 +210,8 @@ async function exportReadingsAsCSV(buildingId) {
         r.frequency || '',
         r.temperature || '',
         r.energy || '',
+        r.energyImport || '',
+        r.energyExport || '',
         r.thdVoltage || '',
         r.thdCurrent || '',
     ]);

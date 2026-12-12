@@ -6,7 +6,9 @@ const mqttService_1 = require("./mqttService");
 const socketService_1 = require("./socketService");
 const dataProcessor_1 = require("./dataProcessor");
 const batchWriter_1 = require("./batchWriter");
+const connectivityMonitor_1 = require("./connectivityMonitor");
 const sensorReadingService_1 = require("../services/sensorReadingService");
+const liveStore_1 = require("./liveStore");
 class Worker {
     config;
     mqttService;
@@ -81,6 +83,8 @@ class Worker {
         // Handle individual parameter updates from buildings
         this.mqttService.on('parameter', ({ zoneCode, buildingCode, sensorId, parameter, value, unit }) => {
             this.metricsCount++;
+            // Simpan snapshot terakhir untuk endpoint /api/live/buildings
+            liveStore_1.liveStore.update(zoneCode, buildingCode, sensorId, parameter, value, unit);
             // Broadcast to Socket.io clients
             socketService_1.socketService.broadcastBuildingSensor(zoneCode, buildingCode, sensorId, parameter, value, unit);
             // Buffer data for database storage
@@ -94,6 +98,14 @@ class Worker {
         this.mqttService.on('error', (error) => {
             console.error('❌ MQTT Worker error:', error);
         });
+        // Notifikasi Telegram + pencatatan alert saat konektivitas berubah
+        this.mqttService.on('disconnected', () => {
+            connectivityMonitor_1.connectivityMonitor.onMqttDisconnected().catch((err) => console.error('❌ Gagal memproses disconnect MQTT untuk notifikasi:', err));
+        });
+        this.mqttService.on('connect', () => {
+            connectivityMonitor_1.connectivityMonitor.onMqttConnected().catch((err) => console.error('❌ Gagal memproses reconnect MQTT untuk notifikasi:', err));
+        });
+        connectivityMonitor_1.connectivityMonitor.start();
         // Start batch writer
         this.batchWriter.start();
         // Start sensor data flush interval (every 10 seconds)
@@ -137,6 +149,7 @@ class Worker {
         console.log('🛑 Stopping MQTT Worker...');
         this.mqttService.disconnect();
         this.batchWriter.stop();
+        connectivityMonitor_1.connectivityMonitor.stop();
         this.isRunning = false;
         console.log('✅ MQTT Worker stopped');
     }

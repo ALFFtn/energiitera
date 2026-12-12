@@ -9,5 +9,7 @@ export declare const env: {
     WEATHER_CITY: string;
     WEATHER_LAT: number;
     WEATHER_LON: number;
+    TELEGRAM_BOT_TOKEN?: string | undefined;
+    TELEGRAM_CHAT_ID?: string | undefined;
 };
 //# sourceMappingURL=env.d.ts.map
