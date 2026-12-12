@@ -99,8 +99,8 @@ export function AnalyticsDescription() {
                         <div className="bg-white dark:bg-[#1e232e] border border-slate-200 dark:border-[#282e39] rounded-xl p-5 flex gap-4">
                             <span className="material-symbols-outlined text-2xl text-primary flex-shrink-0">download</span>
                             <div>
-                                <h3 className="font-semibold text-slate-900 dark:text-white mb-1">Data Export (PDF and CSV)</h3>
-                                <p className="text-sm text-slate-600 dark:text-[#9ca6ba]">Download reports as PDF for presentations or as CSV for further analysis in a spreadsheet.</p>
+                                <h3 className="font-semibold text-slate-900 dark:text-white mb-1">Data Export (CSV and Excel)</h3>
+                                <p className="text-sm text-slate-600 dark:text-[#9ca6ba]">Download building data as CSV or as an Excel file (.xlsx) for further analysis in a spreadsheet.</p>
                             </div>
                         </div>
                     </div>
