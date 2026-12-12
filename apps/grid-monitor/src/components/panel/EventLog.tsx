@@ -6,7 +6,7 @@ export function EventLog() {
                 <h3 className="text-slate-900 dark:text-white text-lg font-bold flex items-center gap-2">
                     <span className="material-symbols-outlined text-slate-400">list_alt</span> Event Log
                 </h3>
-                <button className="text-xs text-primary hover:text-blue-500 dark:hover:text-white transition-colors font-medium uppercase tracking-wide">View All</button>
+                <span className="text-xs text-slate-400 dark:text-slate-500 font-medium uppercase tracking-wide" title="Static example entries, not real events">Sample</span>
             </div>
             <div className="overflow-y-auto custom-scrollbar flex-1 pr-2">
                 <div className="space-y-2">
@@ -29,7 +29,7 @@ export function EventLog() {
                             </div>
                             <div>
                                 <p className="text-sm font-medium text-slate-900 dark:text-white">Minor Voltage Spike</p>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">Phase A experienced momentary surge (+2%).</p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">Phase R experienced momentary surge (+2%).</p>
                             </div>
                         </div>
                         <span className="text-xs font-mono text-slate-400 dark:text-slate-500">09:15 AM</span>
@@ -41,7 +41,7 @@ export function EventLog() {
                             </div>
                             <div>
                                 <p className="text-sm font-medium text-slate-900 dark:text-white">Maintenance Access</p>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">Engineer J. Doe logged in locally.</p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">Maintenance account logged in locally.</p>
                             </div>
                         </div>
                         <span className="text-xs font-mono text-slate-400 dark:text-slate-500">Yesterday</span>
