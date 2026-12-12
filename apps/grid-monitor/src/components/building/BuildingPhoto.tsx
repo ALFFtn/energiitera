@@ -33,16 +33,16 @@ async function shrinkImage(file: File, maxSide = MAX_SIDE, quality = JPEG_QUALIT
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Browser tidak bisa memproses gambar');
+    if (!ctx) throw new Error('This browser cannot process images');
     ctx.drawImage(bitmap, 0, 0, w, h);
     bitmap.close();
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
-    if (!blob) throw new Error('Gagal mengubah gambar ke JPEG');
+    if (!blob) throw new Error('Could not convert the image to JPEG');
     return blob;
 }
 
 async function errorText(res: Response): Promise<string> {
-    if (res.status === 403) return 'Hanya admin yang boleh mengubah foto.';
+    if (res.status === 403) return 'Only admins can change photos.';
     try {
         const j = await res.json();
         if (j?.error) return j.error;
@@ -99,18 +99,18 @@ export function BuildingPhoto({ buildingId, buildingName, canEdit = false, class
     }, [zoom]);
 
     const upload = async (file: File) => {
-        if (!file.type.startsWith('image/')) return setMsg('Pilih file gambar (JPG, PNG, atau WebP).');
+        if (!file.type.startsWith('image/')) return setMsg('Choose an image file (JPG, PNG or WebP).');
         setBusy(true);
-        setMsg('Mengecilkan foto…');
+        setMsg('Resizing photo…');
         try {
             let blob: Blob;
             try {
                 blob = await shrinkImage(file);
             } catch {
-                throw new Error('Format foto tidak didukung browser ini (mis. HEIC). Simpan ulang sebagai JPG lalu coba lagi.');
+                throw new Error('This browser does not support the photo format (e.g. HEIC). Save it again as JPG and try again.');
             }
-            if (blob.size > MAX_UPLOAD_BYTES) throw new Error('Foto masih terlalu besar setelah dikecilkan.');
-            setMsg('Mengunggah…');
+            if (blob.size > MAX_UPLOAD_BYTES) throw new Error('The photo is still too large after resizing.');
+            setMsg('Uploading…');
             const res = await fetch(`${API_URL}/api/buildings/${buildingId}/photo`, {
                 method: 'PUT',
                 headers: { ...getAuthHeaders(), 'Content-Type': 'image/jpeg' },
@@ -129,9 +129,9 @@ export function BuildingPhoto({ buildingId, buildingName, canEdit = false, class
                 // abaikan: thumbnail hanya optimasi
             }
             await load();
-            setMsg('Foto tersimpan.');
+            setMsg('Photo saved.');
         } catch (err) {
-            setMsg(`Gagal: ${err instanceof Error ? err.message : String(err)}`);
+            setMsg(`Failed: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
             setBusy(false);
             if (fileRef.current) fileRef.current.value = '';
@@ -139,28 +139,28 @@ export function BuildingPhoto({ buildingId, buildingName, canEdit = false, class
     };
 
     const remove = async () => {
-        if (!window.confirm(`Hapus foto ${buildingName ?? 'gedung ini'}?`)) return;
+        if (!window.confirm(`Delete the photo of ${buildingName ?? 'this building'}?`)) return;
         setBusy(true);
         setMsg(null);
         try {
             const res = await fetch(`${API_URL}/api/buildings/${buildingId}/photo`, { method: 'DELETE', headers: getAuthHeaders() });
             if (!res.ok) throw new Error(await errorText(res));
             await load();
-            setMsg('Foto dihapus.');
+            setMsg('Photo deleted.');
         } catch (err) {
-            setMsg(`Gagal menghapus: ${err instanceof Error ? err.message : String(err)}`);
+            setMsg(`Could not delete: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
             setBusy(false);
         }
     };
 
-    const alt = buildingName ? `Foto ${buildingName}` : 'Foto gedung';
+    const alt = buildingName ? `Photo of ${buildingName}` : 'Building photo';
 
     return (
         <div className="space-y-1.5">
             <div className={`relative overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/60 ${className}`}>
                 {state === 'ok' && url ? (
-                    <button type="button" onClick={() => setZoom(true)} className="block h-full w-full cursor-zoom-in" title="Klik untuk memperbesar">
+                    <button type="button" onClick={() => setZoom(true)} className="block h-full w-full cursor-zoom-in" title="Click to enlarge">
                         <img src={url} alt={alt} className="h-full w-full object-cover" />
                     </button>
                 ) : (
@@ -168,9 +168,9 @@ export function BuildingPhoto({ buildingId, buildingName, canEdit = false, class
                         <span className="material-symbols-outlined text-[28px] opacity-60">
                             {state === 'loading' ? 'hourglass_empty' : state === 'error' ? 'broken_image' : 'photo_camera'}
                         </span>
-                        {state === 'loading' && 'Memuat foto…'}
-                        {state === 'error' && 'Foto gagal dimuat'}
-                        {state === 'none' && (canEdit ? 'Belum ada foto. Unggah di bawah.' : 'Belum ada foto gedung')}
+                        {state === 'loading' && 'Loading photo…'}
+                        {state === 'error' && 'Photo failed to load'}
+                        {state === 'none' && (canEdit ? 'No photo yet. Upload one below.' : 'No building photo yet')}
                     </div>
                 )}
             </div>
@@ -190,7 +190,7 @@ export function BuildingPhoto({ buildingId, buildingName, canEdit = false, class
                         disabled={busy}
                         className="rounded bg-amber-500 px-2.5 py-1 font-semibold text-slate-900 disabled:opacity-50"
                     >
-                        {state === 'ok' ? 'Ganti foto' : 'Unggah foto'}
+                        {state === 'ok' ? 'Replace photo' : 'Upload photo'}
                     </button>
                     {state === 'ok' && (
                         <button
@@ -199,7 +199,7 @@ export function BuildingPhoto({ buildingId, buildingName, canEdit = false, class
                             disabled={busy}
                             className="rounded border border-red-500/60 px-2.5 py-1 text-red-600 dark:text-red-300 hover:bg-red-500/10 disabled:opacity-50"
                         >
-                            Hapus foto
+                            Delete photo
                         </button>
                     )}
                     {msg && <span className="text-slate-500 dark:text-slate-400">{msg}</span>}
@@ -220,7 +220,7 @@ export function BuildingPhoto({ buildingId, buildingName, canEdit = false, class
                         onClick={() => setZoom(false)}
                         className="absolute right-4 top-4 rounded-full bg-white/15 px-3 py-1 text-sm text-white hover:bg-white/25"
                     >
-                        Tutup ✕
+                        Close ✕
                     </button>
                     {buildingName && (
                         <p className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded bg-black/60 px-3 py-1 text-sm text-white">{buildingName}</p>

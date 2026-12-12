@@ -453,7 +453,7 @@ export function BuildingDetail() {
                 <div className="bg-white dark:bg-[#1e232e] rounded-xl p-6 border border-slate-200 dark:border-[#282e39] mb-8">
                     <div className="flex items-center gap-2 mb-4">
                         <span className="material-symbols-outlined text-slate-500 text-[20px]">photo_camera</span>
-                        <h3 className="text-lg font-bold">Foto Gedung</h3>
+                        <h3 className="text-lg font-bold">Building Photo</h3>
                     </div>
                     <div className="w-full max-w-2xl">
                         <BuildingPhoto
@@ -523,13 +523,13 @@ export function BuildingDetail() {
                         <div className="p-5 space-y-5">
                             {/* Preset Buttons */}
                             <div>
-                                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Rentang Cepat</p>
+                                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Quick Range</p>
                                 <div className="grid grid-cols-4 gap-2">
                                     {([
-                                        { key: 'today', label: 'Hari Ini' },
-                                        { key: '24h', label: '24 Jam' },
-                                        { key: '7d', label: '7 Hari' },
-                                        { key: '30d', label: '30 Hari' },
+                                        { key: 'today', label: 'Today' },
+                                        { key: '24h', label: '24 Hours' },
+                                        { key: '7d', label: '7 Days' },
+                                        { key: '30d', label: '30 Days' },
                                     ] as const).map(({ key, label }) => (
                                         <button
                                             key={key}
@@ -546,7 +546,7 @@ export function BuildingDetail() {
                             <div className="space-y-3">
                                 <div>
                                     <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
-                                        Tanggal Mulai
+                                        Start Date
                                     </label>
                                     <input
                                         type="datetime-local"
@@ -557,7 +557,7 @@ export function BuildingDetail() {
                                 </div>
                                 <div>
                                     <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
-                                        Tanggal Akhir
+                                        End Date
                                     </label>
                                     <input
                                         type="datetime-local"
@@ -572,7 +572,7 @@ export function BuildingDetail() {
                             {!exportStartDate && !exportEndDate && (
                                 <div className="flex items-start gap-2 p-3 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20">
                                     <span className="material-symbols-outlined text-blue-500 text-[16px] mt-0.5 shrink-0">info</span>
-                                    <p className="text-xs text-blue-600 dark:text-blue-400">Kosongkan rentang untuk mengekspor semua data (maks. 10.000 baris) atau pilih rentang kustom.</p>
+                                    <p className="text-xs text-blue-600 dark:text-blue-400">Leave the range empty to export all data (max. 10,000 rows) or pick a custom range.</p>
                                 </div>
                             )}
                         </div>
@@ -583,7 +583,7 @@ export function BuildingDetail() {
                                 onClick={() => setIsExportModalOpen(false)}
                                 className="flex-1 py-2.5 rounded-lg border border-slate-200 dark:border-[#232936] text-sm font-medium hover:bg-slate-50 dark:hover:bg-white/5 transition-colors"
                             >
-                                Batal
+                                Cancel
                             </button>
                             <button
                                 onClick={exportToCSV}
@@ -593,7 +593,7 @@ export function BuildingDetail() {
                                 {isExporting ? (
                                     <>
                                         <span className="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>
-                                        Mengekspor...
+                                        Exporting...
                                     </>
                                 ) : (
                                     <>

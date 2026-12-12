@@ -44,14 +44,14 @@ export function AssetForm({ kind, allAssets = [], asset, initialLat, initialLng,
     const submit = async () => {
         const lat = Number(f.lat);
         const lng = Number(f.lng);
-        if (!f.code.trim() || !f.name.trim()) return setMsg('Kode dan nama wajib diisi.');
+        if (!f.code.trim() || !f.name.trim()) return setMsg('Code and name are required.');
         if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
-            return setMsg('Lintang/bujur tidak valid.');
+            return setMsg('Invalid latitude/longitude.');
         }
         let capacityKva: number | null = null;
         if (f.capacityKva.trim()) {
             capacityKva = Number(f.capacityKva);
-            if (!Number.isInteger(capacityKva) || capacityKva <= 0) return setMsg('Kapasitas harus bilangan bulat > 0.');
+            if (!Number.isInteger(capacityKva) || capacityKva <= 0) return setMsg('Capacity must be a whole number above 0.');
         }
         const body = {
             kind,
@@ -69,9 +69,9 @@ export function AssetForm({ kind, allAssets = [], asset, initialLat, initialLng,
         try {
             const saved = asset ? await updateAsset(asset.id, body) : await createAsset(body);
             onSaved(saved);
-            setMsg('Tersimpan.');
+            setMsg('Saved.');
         } catch (err) {
-            setMsg(`Gagal: ${err instanceof Error ? err.message : String(err)}`);
+            setMsg(`Failed: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
             setBusy(false);
         }
@@ -79,14 +79,14 @@ export function AssetForm({ kind, allAssets = [], asset, initialLat, initialLng,
 
     const remove = async () => {
         if (!asset || !onDeleted) return;
-        if (!window.confirm(`Hapus ${ASSET_LABEL[kind]} ${asset.code}?`)) return;
+        if (!window.confirm(`Delete ${ASSET_LABEL[kind]} ${asset.code}?`)) return;
         setBusy(true);
         setMsg(null);
         try {
             await deleteAsset(asset.id);
             onDeleted(asset.id);
         } catch (err) {
-            setMsg(`Gagal menghapus: ${err instanceof Error ? err.message : String(err)}`);
+            setMsg(`Could not delete: ${err instanceof Error ? err.message : String(err)}`);
             setBusy(false);
         }
     };
@@ -94,48 +94,48 @@ export function AssetForm({ kind, allAssets = [], asset, initialLat, initialLng,
     return (
         <section className="rounded border border-amber-400 dark:border-amber-600/50 bg-amber-50/50 dark:bg-transparent p-3 text-sm space-y-2">
             <h2 className="font-semibold">
-                {asset ? `Ubah ${ASSET_LABEL[kind]}` : `Tambah ${ASSET_LABEL[kind]}`} (admin)
+                {asset ? `Edit ${ASSET_LABEL[kind]}` : `Add ${ASSET_LABEL[kind]}`} (admin)
             </h2>
             <div className="grid grid-cols-2 gap-2 text-xs">
                 <label className="flex flex-col gap-0.5">
-                    <span className="text-slate-500 dark:text-slate-400">Kode</span>
+                    <span className="text-slate-500 dark:text-slate-400">Code</span>
                     <input value={f.code} onChange={set('code')} className={inputCls} placeholder={kind === 'pln' ? 'PLN-1' : 'T1'} />
                 </label>
                 <label className="flex flex-col gap-0.5">
-                    <span className="text-slate-500 dark:text-slate-400">Nama</span>
+                    <span className="text-slate-500 dark:text-slate-400">Name</span>
                     <input value={f.name} onChange={set('name')} className={inputCls} />
                 </label>
                 <label className="flex flex-col gap-0.5">
-                    <span className="text-slate-500 dark:text-slate-400">Lintang (lat)</span>
+                    <span className="text-slate-500 dark:text-slate-400">Latitude (lat)</span>
                     <input type="number" step="any" value={f.lat} onChange={set('lat')} className={inputCls} />
                 </label>
                 <label className="flex flex-col gap-0.5">
-                    <span className="text-slate-500 dark:text-slate-400">Bujur (lng)</span>
+                    <span className="text-slate-500 dark:text-slate-400">Longitude (lng)</span>
                     <input type="number" step="any" value={f.lng} onChange={set('lng')} className={inputCls} />
                 </label>
                 <label className="flex flex-col gap-0.5">
-                    <span className="text-slate-500 dark:text-slate-400">Tegangan</span>
+                    <span className="text-slate-500 dark:text-slate-400">Voltage</span>
                     <input value={f.voltage} onChange={set('voltage')} className={inputCls} />
                 </label>
                 <label className="flex flex-col gap-0.5">
-                    <span className="text-slate-500 dark:text-slate-400">Kapasitas (kVA)</span>
+                    <span className="text-slate-500 dark:text-slate-400">Capacity (kVA)</span>
                     <input type="number" step="1" value={f.capacityKva} onChange={set('capacityKva')} className={inputCls}
-                        placeholder={kind === 'trafo' ? 'mis. 630' : 'opsional'} />
+                        placeholder={kind === 'trafo' ? 'e.g. 630' : 'optional'} />
                 </label>
                 {kind === 'trafo' && (
                     <label className="flex flex-col gap-0.5 col-span-2">
-                        <span className="text-slate-500 dark:text-slate-400">Disuplai dari (Sumber PLN atau trafo lain)</span>
+                        <span className="text-slate-500 dark:text-slate-400">Supplied from (PLN supply or another transformer)</span>
                         <select value={f.parentId} onChange={set('parentId')} className={inputCls}>
-                            <option value="">— belum tersambung —</option>
+                            <option value="">— not connected —</option>
                             {plnOptions.length > 0 && (
-                                <optgroup label="Sumber PLN">
+                                <optgroup label="PLN supply">
                                     {plnOptions.map((p) => (
                                         <option key={p.id} value={p.id}>{p.code} — {p.name}</option>
                                     ))}
                                 </optgroup>
                             )}
                             {trafoOptions.length > 0 && (
-                                <optgroup label="Trafo lain">
+                                <optgroup label="Other transformers">
                                     {trafoOptions.map((p) => (
                                         <option key={p.id} value={p.id}>{p.code} — {p.name}</option>
                                     ))}
@@ -143,30 +143,30 @@ export function AssetForm({ kind, allAssets = [], asset, initialLat, initialLng,
                             )}
                         </select>
                         {plnOptions.length === 0 && trafoOptions.length === 0 && (
-                            <span className="text-slate-500">Belum ada Sumber PLN. Tambahkan dulu lewat "+ Sumber PLN".</span>
+                            <span className="text-slate-500">No PLN supply yet. Add one first with "+ PLN Supply".</span>
                         )}
                         {asset && f.parentId !== (asset.parentId ?? '') && (
-                            <span className="text-slate-500">Ganti sumber = belokan kabel lama di-reset jadi garis lurus.</span>
+                            <span className="text-slate-500">Changing the source resets the old cable bends to a straight line.</span>
                         )}
                     </label>
                 )}
                 <label className="flex flex-col gap-0.5 col-span-2">
-                    <span className="text-slate-500 dark:text-slate-400">Catatan</span>
+                    <span className="text-slate-500 dark:text-slate-400">Notes</span>
                     <textarea value={f.notes} onChange={set('notes')} rows={2} className={inputCls} />
                 </label>
             </div>
             <div className="flex flex-wrap items-center gap-2">
                 <button onClick={submit} disabled={busy}
                     className="rounded bg-amber-500 px-3 py-1 text-slate-900 font-semibold disabled:opacity-50">
-                    {busy ? 'Menyimpan…' : 'Simpan'}
+                    {busy ? 'Saving…' : 'Save'}
                 </button>
                 <button onClick={onCancel} disabled={busy} className="rounded border border-slate-300 dark:border-slate-600 px-3 py-1 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
-                    {asset ? 'Tutup' : 'Batal'}
+                    {asset ? 'Close' : 'Cancel'}
                 </button>
                 {asset && onDeleted && (
                     <button onClick={remove} disabled={busy}
                         className="ml-auto rounded border border-red-500/60 px-3 py-1 text-red-600 dark:text-red-300 hover:bg-red-500/10">
-                        Hapus
+                        Delete
                     </button>
                 )}
             </div>

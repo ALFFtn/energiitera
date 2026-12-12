@@ -152,7 +152,7 @@ function BuildingCard({ id, name, description, totalPower, powerFactor, status, 
                                 <BuildingThumb
                                     buildingId={id}
                                     version={photoVersion}
-                                    alt={`Foto ${name}`}
+                                    alt={`Photo of ${name}`}
                                     className={`size-12 shrink-0 rounded-lg border border-slate-200 dark:border-surface-dark-lighter ${isOffline ? 'grayscale' : ''}`}
                                     fallback={icon}
                                 />

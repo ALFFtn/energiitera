@@ -96,7 +96,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
         // Respons bukan JSON
     }
     if (!res.ok || !json?.success) {
-        if (res.status === 403) throw new Error('Hanya admin yang boleh melakukan ini.');
+        if (res.status === 403) throw new Error('Only admins can do this.');
         throw new Error(json?.error || `HTTP ${res.status}`);
     }
     return json.data as T;

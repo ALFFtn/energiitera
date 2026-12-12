@@ -21,11 +21,11 @@ export function ProfileSettings() {
         setError('');
 
         if (newPassword !== confirmPassword) {
-            setError('Konfirmasi password baru tidak cocok.');
+            setError('The new password confirmation does not match.');
             return;
         }
         if (newPassword.length < 6) {
-            setError('Password baru minimal 6 karakter.');
+            setError('The new password needs at least 6 characters.');
             return;
         }
 
@@ -37,7 +37,7 @@ export function ProfileSettings() {
                 body: JSON.stringify({ currentPassword, newPassword }),
             });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Gagal mengganti password');
+            if (!res.ok) throw new Error(data.error || 'Could not change the password');
 
             setSuccess(true);
             // Server memutus semua sesi (refresh token) lama demi keamanan
@@ -48,7 +48,7 @@ export function ProfileSettings() {
                 navigate('/login');
             }, 2000);
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Gagal mengganti password');
+            setError(err instanceof Error ? err.message : 'Could not change the password');
         } finally {
             setIsSubmitting(false);
         }
@@ -62,7 +62,7 @@ export function ProfileSettings() {
                     <div>
                         <Link to="/monitoring" className="text-sm text-slate-500 dark:text-slate-400 hover:text-primary transition-colors flex items-center gap-1 mb-3 w-fit">
                             <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-                            Kembali
+                            Back
                         </Link>
                         <h1 className="text-2xl md:text-3xl font-black tracking-tight">Profile Settings</h1>
                     </div>
@@ -87,15 +87,15 @@ export function ProfileSettings() {
 
                     {/* Form ganti password */}
                     <div className="bg-white dark:bg-[#1e232e] rounded-2xl border border-slate-200 dark:border-[#282e39] p-6">
-                        <h2 className="font-bold text-lg mb-1">Ganti Password</h2>
+                        <h2 className="font-bold text-lg mb-1">Change Password</h2>
                         <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">
-                            Setelah berhasil, Anda akan diminta login ulang dengan password baru.
+                            After the change you will be asked to log in again with the new password.
                         </p>
 
                         {success ? (
                             <div className="p-4 bg-green-50 dark:bg-green-500/10 border border-green-200 dark:border-green-500/20 rounded-lg text-green-600 dark:text-green-400 text-sm flex items-center gap-2">
                                 <span className="material-symbols-outlined text-[20px]">check_circle</span>
-                                Password berhasil diganti. Mengarahkan ke halaman login...
+                                Password changed. Redirecting to the login page...
                             </div>
                         ) : (
                             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -107,7 +107,7 @@ export function ProfileSettings() {
 
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                                        Password Saat Ini <span className="text-red-500">*</span>
+                                        Current Password <span className="text-red-500">*</span>
                                     </label>
                                     <input
                                         type={showPasswords ? 'text' : 'password'}
@@ -120,7 +120,7 @@ export function ProfileSettings() {
 
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                                        Password Baru <span className="text-red-500">*</span>
+                                        New Password <span className="text-red-500">*</span>
                                     </label>
                                     <input
                                         type={showPasswords ? 'text' : 'password'}
@@ -128,14 +128,14 @@ export function ProfileSettings() {
                                         onChange={(e) => setNewPassword(e.target.value)}
                                         required
                                         minLength={6}
-                                        placeholder="Minimal 6 karakter"
+                                        placeholder="At least 6 characters"
                                         className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#282e39] border border-slate-200 dark:border-[#3b4354] rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary focus:border-transparent"
                                     />
                                 </div>
 
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                                        Konfirmasi Password Baru <span className="text-red-500">*</span>
+                                        Confirm New Password <span className="text-red-500">*</span>
                                     </label>
                                     <input
                                         type={showPasswords ? 'text' : 'password'}
@@ -154,7 +154,7 @@ export function ProfileSettings() {
                                         onChange={(e) => setShowPasswords(e.target.checked)}
                                         className="rounded border-slate-300 dark:border-slate-600"
                                     />
-                                    Tampilkan password
+                                    Show passwords
                                 </label>
 
                                 <button
@@ -163,9 +163,9 @@ export function ProfileSettings() {
                                     className="mt-2 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-blue-600 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {isSubmitting ? (
-                                        <><span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>Menyimpan...</>
+                                        <><span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>Saving...</>
                                     ) : (
-                                        <><span className="material-symbols-outlined text-[18px]">lock_reset</span>Ganti Password</>
+                                        <><span className="material-symbols-outlined text-[18px]">lock_reset</span>Change Password</>
                                     )}
                                 </button>
                             </form>

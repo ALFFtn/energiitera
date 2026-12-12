@@ -57,7 +57,7 @@ function AddUserModal({ isOpen, onClose, onSuccess }: { isOpen: boolean; onClose
                         </div>
                         <div>
                             <h2 className="text-lg font-bold text-slate-900 dark:text-white">Add New User</h2>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">Buat akun admin atau viewer baru</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">Create a new admin or viewer account</p>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors">
@@ -73,10 +73,10 @@ function AddUserModal({ isOpen, onClose, onSuccess }: { isOpen: boolean; onClose
                     )}
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Nama <span className="text-red-500">*</span></label>
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Name <span className="text-red-500">*</span></label>
                         <input
                             type="text" value={name} onChange={(e) => setName(e.target.value)} required
-                            placeholder="mis. Budi Santoso"
+                            placeholder="e.g. Budi Santoso"
                             className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#282e39] border border-slate-200 dark:border-[#3b4354] rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary focus:border-transparent"
                         />
                     </div>
@@ -85,7 +85,7 @@ function AddUserModal({ isOpen, onClose, onSuccess }: { isOpen: boolean; onClose
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Email <span className="text-red-500">*</span></label>
                         <input
                             type="email" value={email} onChange={(e) => setEmail(e.target.value)} required
-                            placeholder="mis. budi@itera.ac.id"
+                            placeholder="e.g. budi@itera.ac.id"
                             className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#282e39] border border-slate-200 dark:border-[#3b4354] rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary focus:border-transparent"
                         />
                     </div>
@@ -94,7 +94,7 @@ function AddUserModal({ isOpen, onClose, onSuccess }: { isOpen: boolean; onClose
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Password <span className="text-red-500">*</span></label>
                         <input
                             type="text" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6}
-                            placeholder="Minimal 6 karakter"
+                            placeholder="At least 6 characters"
                             className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#282e39] border border-slate-200 dark:border-[#3b4354] rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary focus:border-transparent font-mono"
                         />
                     </div>
@@ -105,23 +105,23 @@ function AddUserModal({ isOpen, onClose, onSuccess }: { isOpen: boolean; onClose
                             value={role} onChange={(e) => setRole(e.target.value as 'admin' | 'viewer')}
                             className="w-full px-3 py-2.5 bg-slate-50 dark:bg-[#282e39] border border-slate-200 dark:border-[#3b4354] rounded-lg text-slate-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent"
                         >
-                            <option value="viewer">Viewer — lihat saja</option>
-                            <option value="admin">Admin — kelola gedung & user</option>
+                            <option value="viewer">Viewer (view only)</option>
+                            <option value="admin">Admin (manage buildings and users)</option>
                         </select>
                     </div>
 
                     <div className="flex gap-3 pt-2">
                         <button type="button" onClick={onClose} className="flex-1 px-4 py-2.5 border border-slate-200 dark:border-[#3b4354] rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#282e39] font-medium transition-colors">
-                            Batal
+                            Cancel
                         </button>
                         <button
                             type="submit" disabled={isSubmitting || !email || !password || !name}
                             className="flex-1 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-blue-600 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                         >
                             {isSubmitting ? (
-                                <><span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>Membuat...</>
+                                <><span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>Creating...</>
                             ) : (
-                                <><span className="material-symbols-outlined text-[18px]">person_add</span>Buat User</>
+                                <><span className="material-symbols-outlined text-[18px]">person_add</span>Create User</>
                             )}
                         </button>
                     </div>
@@ -185,7 +185,7 @@ export function UserManagement() {
     };
 
     const handleDelete = async (targetUser: ManagedUser) => {
-        if (!window.confirm(`Hapus user "${targetUser.name}" (${targetUser.email})? Tindakan ini tidak bisa dibatalkan.`)) return;
+        if (!window.confirm(`Delete user "${targetUser.name}" (${targetUser.email})? This cannot be undone.`)) return;
         setBusyUserId(targetUser.id);
         try {
             const res = await fetch(`${API_URL}/api/users/${targetUser.id}`, {
@@ -211,7 +211,7 @@ export function UserManagement() {
                         <div>
                             <h1 className="text-2xl md:text-3xl font-black tracking-tight">User Management</h1>
                             <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
-                                Kelola akun & hak akses — hanya admin yang bisa tambah/edit/hapus gedung.
+                                Manage accounts and access. Only admins can add, edit or delete buildings.
                             </p>
                         </div>
                         <button
@@ -238,11 +238,11 @@ export function UserManagement() {
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="border-b border-slate-200 dark:border-[#282e39] text-left text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                        <th className="px-5 py-3 font-semibold">Nama</th>
+                                        <th className="px-5 py-3 font-semibold">Name</th>
                                         <th className="px-5 py-3 font-semibold">Email</th>
                                         <th className="px-5 py-3 font-semibold">Role</th>
-                                        <th className="px-5 py-3 font-semibold">Dibuat</th>
-                                        <th className="px-5 py-3 font-semibold text-right">Aksi</th>
+                                        <th className="px-5 py-3 font-semibold">Created</th>
+                                        <th className="px-5 py-3 font-semibold text-right">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -253,7 +253,7 @@ export function UserManagement() {
                                             <tr key={u.id} className="border-b border-slate-100 dark:border-[#282e39]/60 last:border-0">
                                                 <td className="px-5 py-3 font-medium">
                                                     {u.name}
-                                                    {isSelf && <span className="ml-2 text-xs text-slate-400 font-normal">(Anda)</span>}
+                                                    {isSelf && <span className="ml-2 text-xs text-slate-400 font-normal">(You)</span>}
                                                 </td>
                                                 <td className="px-5 py-3 text-slate-500 dark:text-slate-400">{u.email}</td>
                                                 <td className="px-5 py-3">
@@ -276,7 +276,7 @@ export function UserManagement() {
                                                     <button
                                                         onClick={() => handleDelete(u)}
                                                         disabled={isSelf || isBusy}
-                                                        title={isSelf ? 'Tidak bisa menghapus akun sendiri' : 'Hapus user'}
+                                                        title={isSelf ? 'You cannot delete your own account' : 'Delete user'}
                                                         className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                                                     >
                                                         <span className="material-symbols-outlined text-[18px]">delete</span>

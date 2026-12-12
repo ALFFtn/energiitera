@@ -927,7 +927,7 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
         };
         const before = c.route;
         apply(route); // langsung tampil; dikembalikan kalau server menolak
-        setCableMsg('Menyimpan…');
+        setCableMsg('Saving…');
         try {
             if (c.owner.type === 'asset') await setAssetRoute(c.owner.id, route);
             else await setBuildingRoute(c.owner.id, route);
@@ -1053,7 +1053,7 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
             setBuildings((prev) => prev.map((x) => (x.id === id
                 ? { ...x, feederAssetId: trafoId, feederRoute: x.feederAssetId === trafoId ? x.feederRoute : null }
                 : x)));
-            setFeederMsg('Tersimpan.');
+            setFeederMsg('Saved.');
         } catch (err) {
             setFeederMsg(`Failed: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
@@ -1085,13 +1085,13 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
         const num = (k: string) => Number(draft[k]);
         const values = FIELDS.map(([k]) => num(k));
         if (values.some((v) => !Number.isFinite(v))) {
-            setSaveMsg('Semua field harus berupa angka.');
+            setSaveMsg('All fields must be numbers.');
             return;
         }
         const lat = num('lat');
         const lng = num('lng');
         if (Math.abs(lat) > 90 || Math.abs(lng) > 180) {
-            setSaveMsg('Lintang harus -90..90, bujur -180..180.');
+            setSaveMsg('Latitude must be -90..90 and longitude -180..180.');
             return;
         }
         if (num('w') <= 0 || num('d') <= 0 || num('fl') <= 0 || num('fh') <= 0) {
@@ -1121,7 +1121,7 @@ export function LiveMap({ demo = false }: { demo?: boolean } = {}) {
             if (!res.ok || !json.success) throw new Error(json.error || `HTTP ${res.status}`);
             const id = selectedBuilding.id;
             setBuildings((prev) => prev.map((x) => (x.id === id ? { ...x, mapCoordinates } : x)));
-            setSaveMsg('Tersimpan.');
+            setSaveMsg('Saved.');
         } catch (err) {
             setSaveMsg(`Failed to save: ${err instanceof Error ? err.message : String(err)}`);
         } finally {

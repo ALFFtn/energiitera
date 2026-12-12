@@ -55,11 +55,11 @@ const PARAMETER_CONFIG: Record<string, { label: string; unit: string; color: str
 const MAX_LIVE_POINTS = 60;
 
 const TIME_RANGES = [
-    { key: '1h',  label: '1 Jam',    hours: 1,   bucketSec: 30   },
-    { key: '1d',  label: '1 Hari',   hours: 24,  bucketSec: 300  },
-    { key: '3d',  label: '3 Hari',   hours: 72,  bucketSec: 900  },
-    { key: '1w',  label: '1 Minggu', hours: 168, bucketSec: 1800 },
-    { key: '1mo', label: '1 Bulan',  hours: 720, bucketSec: 7200 },
+    { key: '1h',  label: '1 Hour',    hours: 1,   bucketSec: 30   },
+    { key: '1d',  label: '1 Day',   hours: 24,  bucketSec: 300  },
+    { key: '3d',  label: '3 Days',   hours: 72,  bucketSec: 900  },
+    { key: '1w',  label: '1 Week', hours: 168, bucketSec: 1800 },
+    { key: '1mo', label: '1 Month',  hours: 720, bucketSec: 7200 },
 ] as const;
 type TimeRangeKey = typeof TIME_RANGES[number]['key'];
 

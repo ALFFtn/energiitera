@@ -228,7 +228,7 @@ export function GuestDemo() {
                         className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-lg hover:bg-blue-600 transition-colors text-sm font-semibold"
                     >
                         <span className="material-symbols-outlined text-[18px]">login</span>
-                        Login Sekarang
+                        Log In Now
                     </Link>
                 </div>
             </main>

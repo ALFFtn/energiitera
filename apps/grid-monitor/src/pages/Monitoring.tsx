@@ -8,7 +8,7 @@ import { useAuth } from '../components/common/AuthGuard';
 import { API_URL } from '../config/api';
 import { toWIBDateTimeLocalValue, parseWIBDateTimeLocal } from '../config/datetime';
 
-const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 export function Monitoring() {
     const { isAdmin } = useAuth();
@@ -59,7 +59,7 @@ export function Monitoring() {
             URL.revokeObjectURL(url);
             setIsExportOpen(false);
         } catch {
-            alert('Export gagal. Coba lagi.');
+            alert('Export failed. Please try again.');
         } finally {
             setIsExporting(false);
         }
@@ -138,7 +138,7 @@ export function Monitoring() {
                         <BuildingGrid key={refreshKey} selectedZone={selectedZone} />
 
                         <footer className="mt-12 mb-6 text-center text-xs text-slate-400 dark:text-slate-600">
-                            <p>© 2024 PowerGrid OS. All systems nominal.</p>
+                            <p>© 2026 Alfin Mahmud</p>
                         </footer>
                     </div>
                 </main>
@@ -153,22 +153,22 @@ export function Monitoring() {
             {isExportOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => !isExporting && setIsExportOpen(false)}>
                     <div className="w-full max-w-sm rounded-xl bg-white dark:bg-surface-dark p-5 shadow-xl" onClick={e => e.stopPropagation()}>
-                        <h3 className="font-semibold text-slate-900 dark:text-white">Export Data Gedung</h3>
-                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">File Excel (.xlsx), satu sheet per gedung, data per 5 menit.</p>
+                        <h3 className="font-semibold text-slate-900 dark:text-white">Export Building Data</h3>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Excel file (.xlsx), one sheet per building, data every 5 minutes.</p>
                         <select
                             value={exportChoice}
                             onChange={e => setExportChoice(e.target.value)}
                             className="mt-4 w-full rounded-lg border border-slate-200 dark:border-surface-dark-lighter bg-white dark:bg-surface-dark px-3 py-2 text-sm text-slate-900 dark:text-white"
                         >
-                            <option value="today">Hari ini</option>
+                            <option value="today">Today</option>
                             {MONTHS.slice(0, curMonth).map((name, i) => (
                                 <option key={i} value={i + 1}>{name} {curYear}</option>
                             ))}
                         </select>
                         <div className="mt-5 flex justify-end gap-2">
-                            <button disabled={isExporting} onClick={() => setIsExportOpen(false)} className="h-9 px-4 rounded-lg border border-slate-200 dark:border-surface-dark-lighter text-sm text-slate-700 dark:text-white">Batal</button>
+                            <button disabled={isExporting} onClick={() => setIsExportOpen(false)} className="h-9 px-4 rounded-lg border border-slate-200 dark:border-surface-dark-lighter text-sm text-slate-700 dark:text-white">Cancel</button>
                             <button disabled={isExporting} onClick={handleExport} className="h-9 px-4 rounded-lg bg-primary text-white text-sm font-medium disabled:opacity-60">
-                                {isExporting ? 'Menyiapkan...' : 'Download'}
+                                {isExporting ? 'Preparing...' : 'Download'}
                             </button>
                         </div>
                     </div>
