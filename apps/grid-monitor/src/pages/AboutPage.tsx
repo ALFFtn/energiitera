@@ -37,7 +37,7 @@ const FEATURES = [
 
 const PIPELINE = [
     { icon: 'electric_meter', title: 'Energy meter', text: 'Schneider iEM3255 at each building LVMDP' },
-    { icon: 'memory', title: 'Edge publisher', text: 'ESP32 or Raspberry Pi reads the meter and publishes over MQTT' },
+    { icon: 'memory', title: 'Gateway', text: 'Raspberry Pi reads the meter over Modbus RS485 and publishes over MQTT' },
     { icon: 'hub', title: 'MQTT broker', text: 'Topic energy/buildings/{zone}/{building}/{sensor}/{parameter}' },
     { icon: 'dns', title: 'API and worker', text: 'Node.js, Express, MQTT worker with batch writes to MySQL 8' },
     { icon: 'monitoring', title: 'Web dashboard', text: 'React and Vite client, live updates through Socket.IO' },
@@ -107,11 +107,16 @@ export function AboutPage() {
                         <div className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                             {author.bio ?? <ToFill what="short bio in the first person" />}
                         </div>
-                        {(author.email || author.linkedin) && (
+                        {(author.email || author.linkedin || author.portfolio) && (
                             <div className="flex flex-wrap gap-4 text-sm">
                                 {author.email && (
                                     <a href={`mailto:${author.email}`} className="flex items-center gap-1 text-primary hover:underline">
                                         <span className="material-symbols-outlined text-[16px]">mail</span>{author.email}
+                                    </a>
+                                )}
+                                {author.portfolio && (
+                                    <a href={author.portfolio} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-primary hover:underline">
+                                        <span className="material-symbols-outlined text-[16px]">public</span>Portfolio
                                     </a>
                                 )}
                                 {author.linkedin && (
