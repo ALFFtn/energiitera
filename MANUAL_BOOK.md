@@ -1,6 +1,6 @@
 # Manual Book — dashboard-energy (Electrical Building Monitoring System)
 
-**v1.0.0 • Thinqly Labs Inc.**
+**v1.0.0 • © 2026 Alfin Mahmud**
 
 ---
 
