@@ -42,7 +42,7 @@ export const ABOUT: AboutContent = {
     author: {
         // Git history of github.com/ALFFtn/energiitera is authored by Alfin Mahmud.
         name: 'Alfin Mahmud',
-        role: null,
+        role: 'Sole developer',
         education: null,
         bio: null,
         email: null,
