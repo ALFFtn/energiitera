@@ -72,7 +72,8 @@ export const ABOUT: AboutContent = {
         // CONFIRM: HANDOFF.md, Labtek 3 data starts in July.
         { value: 'Since July 2026', label: 'continuous operation (Labtek 3)' },
     ],
-    impact: null,
+    // From Steminist (Dec 12): the data was used to size a generator set for procurement.
+    impact: 'The measured load data has already been used in a real procurement decision: choosing the capacity of a generator set (genset).',
     links: {
         repository: null,
         report: null,
