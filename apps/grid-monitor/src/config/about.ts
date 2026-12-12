@@ -74,6 +74,6 @@ export const ABOUT: AboutContent = {
     // From Steminist (Dec 12): the data was used to size a generator set for procurement.
     impact: 'The measured load data has already been used in a real procurement decision: choosing the capacity of a generator set (genset).',
     links: {
-        repository: null,
+        repository: 'https://github.com/ALFFtn/energiitera',
     },
 };
