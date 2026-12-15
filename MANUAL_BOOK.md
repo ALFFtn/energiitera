@@ -47,7 +47,7 @@ Kredensial **tidak dituliskan di sini** (dokumen ini publik di GitHub) — lihat
 
 ## 1. Pendahuluan
 
-**Electrical Building Monitoring System** adalah dashboard untuk memantau konsumsi listrik gedung secara real-time. Data diambil dari energy meter (LVMDP — Low Voltage Main Distribution Panel) yang terhubung ke Raspberry Pi/ESP32 sebagai publisher MQTT, lalu ditampilkan dalam bentuk grafik, gauge, dan laporan.
+**Electrical Building Monitoring System** adalah dashboard untuk memantau konsumsi listrik gedung secara real-time. Data diambil dari energy meter (LVMDP — Low Voltage Main Distribution Panel) yang terhubung ke ESP32 sebagai publisher MQTT, lalu ditampilkan dalam bentuk grafik, gauge, dan laporan.
 
 **Siapa yang memakai sistem ini:**
 - **Admin** — bisa melihat semua data, menambah/mengedit/menghapus gedung, dan mengelola akun pengguna lain.
@@ -120,7 +120,7 @@ Isi formulirnya:
 - **Description** — deskripsi singkat (opsional).
 - **Grid Connection** — jenis koneksi listrik: Primary / Secondary / Backup.
 
-Setelah terisi, klik **"Create Building"**. Gedung baru akan muncul di daftar. Setelah itu, konfigurasi sensor/topic MQTT-nya lewat halaman detail gedung (§8) supaya perangkat ESP32/Raspberry Pi tahu ke mana harus mengirim data.
+Setelah terisi, klik **"Create Building"**. Gedung baru akan muncul di daftar. Setelah itu, konfigurasi sensor/topic MQTT-nya lewat halaman detail gedung (§8) supaya perangkat ESP32 tahu ke mana harus mengirim data.
 
 ---
 
@@ -189,7 +189,7 @@ Data di dalam CSV **diagregasi per 5 menit** (rata-rata), bukan data mentah per 
 
 ## 8. Configure Sensor (Topic MQTT)
 
-Tombol **"Configure Sensor"** di halaman Detail Gedung menampilkan daftar *topic* MQTT yang harus dipakai oleh perangkat ESP32/Raspberry Pi di gedung tersebut untuk mengirim data.
+Tombol **"Configure Sensor"** di halaman Detail Gedung menampilkan daftar *topic* MQTT yang harus dipakai oleh perangkat ESP32 di gedung tersebut untuk mengirim data.
 
 <!-- SCREENSHOT: 08-configure-sensor-modal.png
 URL: (masih di halaman detail gedung yang sama)
@@ -202,7 +202,7 @@ Setiap parameter (tegangan, arus, daya, dst) punya *topic* MQTT sendiri, formatn
 ```
 energy/buildings/<zona>/<kode-gedung>/<id-sensor>/<parameter>
 ```
-Klik ikon salin di sebelah masing-masing topic untuk menyalinnya, atau **"Copy All"** untuk menyalin semuanya sekaligus — tempelkan ke konfigurasi firmware ESP32/Raspberry Pi.
+Klik ikon salin di sebelah masing-masing topic untuk menyalinnya, atau **"Copy All"** untuk menyalin semuanya sekaligus — tempelkan ke konfigurasi firmware ESP32.
 
 > **Catatan:** tombol "Simpan" di modal ini saat ini hanya menampilkan konfirmasi, belum benar-benar menyimpan pengaturan ke server — fungsinya murni sebagai referensi topic MQTT yang harus dipakai perangkat.
 
@@ -302,7 +302,7 @@ Kemungkinan rentang tanggal yang dipilih tidak punya data (misal gedung baru dit
 Kedua kolom ini baru mulai direkam sejak server diperbarui (November 2026) — data sebelum itu memang tidak pernah tersimpan dan tidak bisa ditarik mundur.
 
 **Bagaimana cara menambah gedung baru yang perangkatnya belum terpasang?**
-Tambahkan gedungnya dulu lewat §4, lalu buka Configure Sensor (§8) untuk mendapatkan daftar topic MQTT yang harus dipakai saat memasang firmware di ESP32/Raspberry Pi gedung tersebut.
+Tambahkan gedungnya dulu lewat §4, lalu buka Configure Sensor (§8) untuk mendapatkan daftar topic MQTT yang harus dipakai saat memasang firmware di ESP32 gedung tersebut.
 
 **Siapa yang harus dihubungi kalau lupa password dan tidak ada admin lain?**
 Hubungi pemegang akses server (bukan lewat aplikasi) untuk reset manual lewat database — fitur "lupa password" mandiri lewat email belum tersedia di versi ini.

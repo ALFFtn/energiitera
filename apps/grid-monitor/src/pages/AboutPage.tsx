@@ -37,7 +37,7 @@ const FEATURES = [
 
 const PIPELINE = [
     { icon: 'electric_meter', title: 'Energy meter', text: 'Schneider iEM3255 at each building LVMDP' },
-    { icon: 'memory', title: 'Gateway', text: 'Raspberry Pi reads the meter over Modbus RS485 and publishes over MQTT' },
+    { icon: 'memory', title: 'Controller', text: 'ESP32 (RTOS) reads the meter over Modbus RS485 and publishes over MQTT' },
     { icon: 'hub', title: 'MQTT broker', text: 'Topic energy/buildings/{zone}/{building}/{sensor}/{parameter}' },
     { icon: 'dns', title: 'API and worker', text: 'Node.js, Express, MQTT worker with batch writes to MySQL 8' },
     { icon: 'monitoring', title: 'Web dashboard', text: 'React and Vite client, live updates through Socket.IO' },
@@ -187,7 +187,7 @@ export function AboutPage() {
                         ))}
                     </div>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-4">
-                        The system runs on a campus server with Docker Compose (MySQL, API with MQTT worker, nginx).
+                        The system runs on an Ubuntu VPS with Docker Compose (MySQL, API with MQTT worker, nginx).
                         The public demo uses simulated values and never shows real building data.
                     </p>
                 </Section>

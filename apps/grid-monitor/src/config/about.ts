@@ -53,15 +53,15 @@ export const ABOUT: AboutContent = {
         email: 'alfinmdd@gmail.com',
         linkedin: 'https://www.linkedin.com/in/alfin-mahmud-5127ab340',
     },
-    // From alfin-mahmud.web.app (meter over Modbus RS485, Raspberry Pi gateway,
+    // From alfin-mahmud.web.app (meter over Modbus RS485, ESP32 controller,
     // live dashboard) and the features in this repo. Alfin is the sole developer.
     contributions: [
-        'Connected the Schneider iEM3255 smart meters to a Raspberry Pi gateway over Modbus RS485.',
+        'Connected the Schneider iEM3255 smart meters to an ESP32 controller (RTOS) over Modbus RS485.',
         'Designed the MQTT topic structure and the backend worker that stores every reading in MySQL.',
         'Built the web dashboard with live updates, history charts and CSV export.',
         'Built the 3D campus live map with the grid topology from the incoming supply of Perusahaan Listrik Negara (PLN), Indonesia\'s state electricity company, to each building.',
         'Added Telegram alerts for buildings or the data worker going offline.',
-        'Deployed and operate the system on the campus server with Docker Compose.',
+        'Deployed and operate the system on an Ubuntu VPS with Docker Compose.',
     ],
     highlights: [
         // CONFIRM: HANDOFF.md, status on 2026-11-03.
